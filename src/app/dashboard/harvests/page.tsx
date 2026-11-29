@@ -16,6 +16,291 @@ const units = [
 ] as const;
 
 type HarvestUnit = (typeof units)[number];
+type HarvestLocale = "en" | "ne";
+
+const harvestCopy = {
+  en: {
+    pageEyebrow: "FARM MANAGEMENT",
+    pageTitle: "Harvest & Revenue Manager",
+    pageDescription:
+      "Track your harvests, record sales, and keep an eye on your farm's earnings.",
+    loading: "Loading your harvest records...",
+    loadError: "We couldn't load your harvest records. Please refresh the page.",
+    totalHarvest: "Total Harvest",
+    harvestEvents: "Recorded Harvest Events",
+    salesTransactions: "Sales Transactions",
+    salesRecorded: "Individual Sales Recorded",
+    totalRevenue: "Total Revenue",
+    allSalesRevenue: "Revenue from all recorded sales",
+    thisMonth: "This Month",
+    monthlyRevenue: "Revenue earned this month",
+    harvestRecord: "Harvest Record",
+    editHarvest: "Edit Harvest",
+    recordHarvest: "Record a Harvest",
+    harvestDescription: "Add details about the crops you have harvested.",
+    crop: "Crop",
+    selectCrop: "Select a crop",
+    harvestDate: "Harvest Date",
+    quantity: "Quantity",
+    unit: "Unit",
+    notesOptional: "Notes (Optional)",
+    harvestNotesPlaceholder: "Harvest quality, field details, etc.",
+    saving: "Saving...",
+    updateHarvest: "Update Harvest",
+    saveHarvest: "Save Harvest",
+    cancel: "Cancel",
+    cropRequiredPrompt: "Add a crop before recording a harvest.",
+    addCrop: "Add a crop",
+    salesRecord: "SALES RECORD",
+    recordSale: "Record a Sale",
+    saleDescription: "Record how much you sold, the price, and who bought it.",
+    harvest: "Harvest",
+    selectHarvest: "Select a harvest",
+    unknownCrop: "Unknown crop",
+    remaining: "remaining",
+    saleDate: "Sale Date",
+    quantitySold: "Quantity Sold",
+    pricePerUnit: "Price per Unit (Rs.)",
+    buyerOptional: "Buyer (Optional)",
+    buyerPlaceholder: "e.g. Local market",
+    saleNotesPlaceholder: "Payment details, quality, etc.",
+    saveSale: "Save Sale",
+    harvestRequiredForSale: "Record a harvest before adding a sale.",
+    farmRecords: "Your Farm Records",
+    harvestHistory: "Harvest History",
+    harvestHistoryDescription: "View and manage all your recorded harvests.",
+    records: (count: number) => `${count} record${count === 1 ? "" : "s"}`,
+    searchHarvest: "Search harvests",
+    searchPlaceholder: "Search by crop, variety, or notes",
+    noHarvests: "No harvests recorded yet. Add your first harvest above.",
+    noMatchingHarvests: "No harvests match your search.",
+    variety: "Variety",
+    harvested: "Harvested",
+    sold: "Sold",
+    remainingQuantity: "Remaining",
+    revenue: "Revenue",
+    saleTransactionCount: (count: number) =>
+      `${count} sale transaction${count === 1 ? "" : "s"}`,
+    recordSaleAction: "Record Sale",
+    edit: "Edit",
+    delete: "Delete",
+    revenueRecords: "Revenue Records",
+    salesHistory: "Sales History",
+    salesHistoryDescription: "Review each sale and the money earned.",
+    transactions: (count: number) =>
+      `${count} transaction${count === 1 ? "" : "s"}`,
+    noSales: "No sales recorded yet. Record your first sale above.",
+    harvestDateLabel: "Harvest date",
+    unknown: "Unknown",
+    deleteSale: "Delete Sale",
+    buyer: "Buyer",
+    notSpecified: "Not specified",
+    cropRequired: "Please select a crop.",
+    validCropRequired: "Please select a valid crop.",
+    positiveHarvestQuantity: "Enter a harvest quantity greater than zero.",
+    harvestBelowSold: (quantity: string, unit: string) =>
+      `Harvest quantity cannot be less than the ${quantity} ${unit} already sold.`,
+    validHarvestDate: "Please select a valid harvest date.",
+    futureHarvestDate: "Harvest date cannot be in the future.",
+    signInAgain: "Please sign in again.",
+    harvestUpdated: "Harvest updated successfully.",
+    harvestSaved: "Harvest recorded successfully.",
+    harvestSaveError: "We couldn't save the harvest.",
+    validHarvestRequired: "Please select a valid harvest.",
+    positiveSaleQuantity: "Enter a sale quantity greater than zero.",
+    positiveSalePrice: "Enter a selling price greater than zero.",
+    validSaleDate: "Please select a valid sale date.",
+    futureSaleDate: "Sale date cannot be in the future.",
+    insufficientHarvest: (quantity: string, unit: string) =>
+      `Only ${quantity} ${unit} remaining for this harvest.`,
+    availableHarvestConflict:
+      "The selected harvest quantity is no longer available. Reload the records and try again.",
+    saleSaved: "Sale recorded successfully.",
+    saleSaveError: "We couldn't save the sale. Please try again.",
+    deleteHarvestConfirmation: (quantity: string, unit: string) =>
+      `Delete this harvest of ${quantity} ${unit}? This cannot be undone.`,
+    harvestDeleted: "Harvest deleted successfully.",
+    harvestDeleteError:
+      "We couldn't delete this harvest. It may have sales linked to it.",
+    deleteSaleConfirmation:
+      "Delete this sale? Its quantity will be added back to the remaining harvest.",
+    saleDeleted: "Sale transaction deleted successfully.",
+    saleDeleteError: "We couldn't delete this sale transaction.",
+    tryAgain: "Please try again.",
+    unitNames: {
+      kg: "Kg",
+      quintal: "Quintal",
+      ton: "Ton",
+      gram: "Gram",
+      crate: "Crate",
+      piece: "Piece",
+      bag: "Bag",
+    },
+    cropNames: {
+      Rice: "Rice",
+      Maize: "Maize",
+      Wheat: "Wheat",
+      Millet: "Millet",
+      Barley: "Barley",
+      Buckwheat: "Buckwheat",
+      Potato: "Potato",
+      Tomato: "Tomato",
+      Onion: "Onion",
+      Cauliflower: "Cauliflower",
+      Cabbage: "Cabbage",
+      Mustard: "Mustard",
+      Lentil: "Lentil",
+      Chickpea: "Chickpea",
+      Soybean: "Soybean",
+      Tea: "Tea",
+      Coffee: "Coffee",
+      Ginger: "Ginger",
+      Garlic: "Garlic",
+      Chilli: "Chilli",
+    },
+  },
+  ne: {
+    pageEyebrow: "खेतबारी व्यवस्थापन",
+    pageTitle: "बाली भित्र्याइ र आम्दानी",
+    pageDescription:
+      "भित्र्याएको बाली र बिक्री लेख्नुहोस्, अनि खेतबारीको आम्दानी हेर्नुहोस्।",
+    loading: "भित्र्याइका अभिलेख लोड हुँदैछन्...",
+    loadError: "भित्र्याइका अभिलेख लोड भएनन्। कृपया पृष्ठ फेरि खोल्नुहोस्।",
+    totalHarvest: "जम्मा भित्र्याइ",
+    harvestEvents: "भित्र्याइका अभिलेख",
+    salesTransactions: "बिक्री कारोबार",
+    salesRecorded: "अभिलेख गरिएका बिक्री",
+    totalRevenue: "जम्मा आम्दानी",
+    allSalesRevenue: "अभिलेख गरिएका सबै बिक्रीको आम्दानी",
+    thisMonth: "यो महिना",
+    monthlyRevenue: "यो महिनाको आम्दानी",
+    harvestRecord: "भित्र्याइको अभिलेख",
+    editHarvest: "भित्र्याइ सच्याउनुहोस्",
+    recordHarvest: "बाली भित्र्याइ लेख्नुहोस्",
+    harvestDescription: "भित्र्याउनुभएको बालीको विवरण थप्नुहोस्।",
+    crop: "बाली",
+    selectCrop: "बाली छान्नुहोस्",
+    harvestDate: "भित्र्याएको मिति",
+    quantity: "परिमाण",
+    unit: "एकाइ",
+    notesOptional: "टिपोट (ऐच्छिक)",
+    harvestNotesPlaceholder: "बालीको गुणस्तर, खेतको विवरण आदि।",
+    saving: "सुरक्षित हुँदैछ...",
+    updateHarvest: "भित्र्याइ अद्यावधिक गर्नुहोस्",
+    saveHarvest: "भित्र्याइ सुरक्षित गर्नुहोस्",
+    cancel: "रद्द गर्नुहोस्",
+    cropRequiredPrompt: "भित्र्याइ लेख्नुअघि बाली थप्नुहोस्।",
+    addCrop: "बाली थप्नुहोस्",
+    salesRecord: "बिक्री अभिलेख",
+    recordSale: "बिक्री लेख्नुहोस्",
+    saleDescription: "बेचेको परिमाण, मूल्य र खरिदकर्ताको विवरण लेख्नुहोस्।",
+    harvest: "भित्र्याइ",
+    selectHarvest: "भित्र्याइ छान्नुहोस्",
+    unknownCrop: "अज्ञात बाली",
+    remaining: "बाँकी",
+    saleDate: "बिक्री मिति",
+    quantitySold: "बेचेको परिमाण",
+    pricePerUnit: "प्रति एकाइ मूल्य (रु.)",
+    buyerOptional: "खरिदकर्ता (ऐच्छिक)",
+    buyerPlaceholder: "जस्तै: स्थानीय बजार",
+    saleNotesPlaceholder: "भुक्तानी, गुणस्तर आदि।",
+    saveSale: "बिक्री सुरक्षित गर्नुहोस्",
+    harvestRequiredForSale: "बिक्री थप्नुअघि भित्र्याइको अभिलेख गर्नुहोस्।",
+    farmRecords: "तपाईंका खेतबारीका अभिलेख",
+    harvestHistory: "भित्र्याइको इतिहास",
+    harvestHistoryDescription: "अभिलेख गरिएका सबै भित्र्याइ हेर्नुहोस् र व्यवस्थापन गर्नुहोस्।",
+    records: (count: number) =>
+      `${new Intl.NumberFormat("ne-NP").format(count)} वटा अभिलेख`,
+    searchHarvest: "भित्र्याइ खोज्नुहोस्",
+    searchPlaceholder: "बाली, जात वा टिपोटबाट खोज्नुहोस्",
+    noHarvests: "अहिलेसम्म भित्र्याइको अभिलेख छैन। माथिबाट पहिलो अभिलेख थप्नुहोस्।",
+    noMatchingHarvests: "खोजीसँग मिल्ने भित्र्याइ भेटिएन।",
+    variety: "जात",
+    harvested: "भित्र्याइएको",
+    sold: "बिक्री भएको",
+    remainingQuantity: "बाँकी",
+    revenue: "आम्दानी",
+    saleTransactionCount: (count: number) =>
+      `${new Intl.NumberFormat("ne-NP").format(count)} वटा बिक्री कारोबार`,
+    recordSaleAction: "बिक्री लेख्नुहोस्",
+    edit: "सम्पादन",
+    delete: "मेटाउनुहोस्",
+    revenueRecords: "आम्दानीका अभिलेख",
+    salesHistory: "बिक्रीको इतिहास",
+    salesHistoryDescription: "हरेक बिक्री र त्यसबाट भएको आम्दानी हेर्नुहोस्।",
+    transactions: (count: number) =>
+      `${new Intl.NumberFormat("ne-NP").format(count)} वटा कारोबार`,
+    noSales: "अहिलेसम्म बिक्रीको अभिलेख छैन। माथिबाट पहिलो बिक्री लेख्नुहोस्।",
+    harvestDateLabel: "भित्र्याएको मिति",
+    unknown: "अज्ञात",
+    deleteSale: "बिक्री मेटाउनुहोस्",
+    buyer: "खरिदकर्ता",
+    notSpecified: "खुलाइएको छैन",
+    cropRequired: "कृपया बाली छान्नुहोस्।",
+    validCropRequired: "कृपया सही बाली छान्नुहोस्।",
+    positiveHarvestQuantity: "शून्यभन्दा बढी भित्र्याएको परिमाण लेख्नुहोस्।",
+    harvestBelowSold: (quantity: string, unit: string) =>
+      `पहिले नै बिक्री भएको ${quantity} ${unit} भन्दा कम परिमाण राख्न मिल्दैन।`,
+    validHarvestDate: "कृपया भित्र्याएको सही मिति छान्नुहोस्।",
+    futureHarvestDate: "भित्र्याएको मिति भविष्यको हुन मिल्दैन।",
+    signInAgain: "कृपया फेरि साइन इन गर्नुहोस्।",
+    harvestUpdated: "भित्र्याइको विवरण अद्यावधिक भयो।",
+    harvestSaved: "भित्र्याइको विवरण सुरक्षित भयो।",
+    harvestSaveError: "भित्र्याइको विवरण सुरक्षित गर्न सकिएन।",
+    validHarvestRequired: "कृपया सही भित्र्याइ छान्नुहोस्।",
+    positiveSaleQuantity: "शून्यभन्दा बढी बिक्री परिमाण लेख्नुहोस्।",
+    positiveSalePrice: "शून्यभन्दा बढी बिक्री मूल्य लेख्नुहोस्।",
+    validSaleDate: "कृपया बिक्रीको सही मिति छान्नुहोस्।",
+    futureSaleDate: "बिक्री मिति भविष्यको हुन मिल्दैन।",
+    insufficientHarvest: (quantity: string, unit: string) =>
+      `यो भित्र्याइमा ${quantity} ${unit} मात्र बाँकी छ।`,
+    availableHarvestConflict:
+      "यो भित्र्याइमा मागिएको परिमाण उपलब्ध छैन। अभिलेख फेरि लोड गरेर प्रयास गर्नुहोस्।",
+    saleSaved: "बिक्रीको विवरण सुरक्षित भयो।",
+    saleSaveError: "बिक्रीको विवरण सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+    deleteHarvestConfirmation: (quantity: string, unit: string) =>
+      `${quantity} ${unit} को यो भित्र्याइ मेटाउने हो? यो कार्य फिर्ता गर्न सकिँदैन।`,
+    harvestDeleted: "भित्र्याइको अभिलेख मेटाइयो।",
+    harvestDeleteError:
+      "भित्र्याइ मेटाउन सकिएन। यससँग बिक्रीका अभिलेख जोडिएका हुन सक्छन्।",
+    deleteSaleConfirmation:
+      "यो बिक्री मेटाउने हो? यसको परिमाण बाँकी भित्र्याइमा फेरि जोडिनेछ।",
+    saleDeleted: "बिक्री कारोबार मेटाइयो।",
+    saleDeleteError: "बिक्री कारोबार मेटाउन सकिएन।",
+    tryAgain: "कृपया फेरि प्रयास गर्नुहोस्।",
+    unitNames: {
+      kg: "किलोग्राम",
+      quintal: "क्विन्टल",
+      ton: "टन",
+      gram: "ग्राम",
+      crate: "क्रेट",
+      piece: "वटा",
+      bag: "बोरा",
+    },
+    cropNames: {
+      Rice: "धान",
+      Maize: "मकै",
+      Wheat: "गहुँ",
+      Millet: "कोदो",
+      Barley: "जौ",
+      Buckwheat: "फापर",
+      Potato: "आलु",
+      Tomato: "गोलभेँडा",
+      Onion: "प्याज",
+      Cauliflower: "काउली",
+      Cabbage: "बन्दा",
+      Mustard: "तोरी",
+      Lentil: "मसुरो",
+      Chickpea: "चना",
+      Soybean: "भटमास",
+      Tea: "चिया",
+      Coffee: "कफी",
+      Ginger: "अदुवा",
+      Garlic: "लसुन",
+      Chilli: "खुर्सानी",
+    },
+  },
+} as const;
 
 type CropOption = {
     id: string;
@@ -98,23 +383,47 @@ function emptySaleForm(): SaleForm {
 
 }
 
-function formatMoney(amount: number) {
-  return `Rs. ${new Intl.NumberFormat("en-NP", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)}`;
+function getHarvestLocale(): HarvestLocale {
+  return "en";
 }
 
-function formatDate(date: string) {
-    return new Date(`${date}T12:00:00`).toLocaleDateString("en-NP", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
+function formatMoney(amount: number, locale: HarvestLocale) {
+  const isNepali = locale === "ne";
+  return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
+    isNepali ? "ne-NP" : "en-NP",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  ).format(amount)}`;
+}
 
-    });
+function formatNumber(amount: number, locale: HarvestLocale) {
+  return amount.toLocaleString(locale === "ne" ? "ne-NP" : "en-NP");
+}
+
+function formatDate(date: string, locale: HarvestLocale) {
+  return new Date(`${date}T12:00:00`).toLocaleDateString(
+    locale === "ne" ? "ne-NP" : "en-NP",
+    {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    },
+  );
+}
+
+function translateCropName(name: string, locale: HarvestLocale) {
+  const translatedEntry = Object.entries(harvestCopy.ne.cropNames).find(
+    ([cropName]) => cropName.toLowerCase() === name.trim().toLowerCase(),
+  );
+  const translated = translatedEntry?.[1];
+  return locale === "ne" ? translated ?? name : name;
 }
 
 export default function HarvestsPage() {
+  const locale = getHarvestLocale();
+  const copy = harvestCopy[locale];
   const supabase = useMemo(() => createClient(), []);
 
   // Database record
@@ -198,11 +507,11 @@ export default function HarvestsPage() {
     } catch (loadError) {
       console.error("Failed to load harvest data:", loadError);
       setLoadFailed(true);
-      setError("We couldn't load your harvest records. Please try again.");
+      setError(copy.loadError);
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [copy.loadError, supabase]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -309,17 +618,17 @@ export default function HarvestsPage() {
     const quantity = Number(harvestForm.quantity);
 
     if (!harvestForm.crop_id) {
-      setError("Please select a crop.");
+      setError(copy.cropRequired);
       return;
     }
 
     if (!crops.some((crop) => crop.id === harvestForm.crop_id)) {
-      setError("Please select a valid crop.");
+      setError(copy.validCropRequired);
       return;
     }
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      setError("Enter a harvest quantity greater than zero.");
+      setError(copy.positiveHarvestQuantity);
       return;
     }
 
@@ -331,7 +640,10 @@ export default function HarvestsPage() {
         const { soldQuantity } = getHarvestTotals(currentHarvest);
         if (quantity < soldQuantity) {
           setError(
-            `Harvest quantity cannot be less than the ${soldQuantity} ${currentHarvest.unit} already sold.`,
+            copy.harvestBelowSold(
+              formatNumber(soldQuantity, locale),
+              copy.unitNames[currentHarvest.unit],
+            ),
           );
           return;
         }
@@ -342,12 +654,12 @@ export default function HarvestsPage() {
       !/^\d{4}-\d{2}-\d{2}$/.test(harvestForm.harvest_date) ||
       Number.isNaN(Date.parse(harvestForm.harvest_date))
     ) {
-      setError("Please select a valid harvest date.");
+      setError(copy.validHarvestDate);
       return;
     }
 
     if (harvestForm.harvest_date > getToday()) {
-      setError("Harvest date cannot be in the future.");
+      setError(copy.futureHarvestDate);
       return;
     }
 
@@ -358,7 +670,7 @@ export default function HarvestsPage() {
         await supabase.auth.getUser();
 
       if (authError) throw authError;
-      if (!authData.user) throw new Error("Please sign in again.");
+      if (!authData.user) throw new Error(copy.signInAgain);
 
       const payload = {
         user_id: authData.user.id,
@@ -378,7 +690,7 @@ export default function HarvestsPage() {
 
         if (updateError) throw updateError;
 
-        setSuccess("Harvest updated successfully.");
+        setSuccess(copy.harvestUpdated);
       } else {
         const { error: insertError } = await supabase
           .from("harvests")
@@ -386,7 +698,7 @@ export default function HarvestsPage() {
 
         if (insertError) throw insertError;
 
-        setSuccess("Harvest recorded successfully.");
+        setSuccess(copy.harvestSaved);
       }
 
       setEditingHarvestId(null);
@@ -396,9 +708,13 @@ export default function HarvestsPage() {
     } catch (saveError) {
       console.error("Failed to save harvest:", saveError);
       setError(
-        saveError instanceof Error
-          ? `We couldn't save the harvest: ${saveError.message}`
-          : "We couldn't save the harvest. Please try again.",
+        saveError instanceof Error && saveError.message === copy.signInAgain
+          ? copy.signInAgain
+          : `${copy.harvestSaveError} ${
+              saveError instanceof Error
+                ? saveError.message
+                : copy.tryAgain
+            }`,
       );
     } finally {
       setSaving(false);
@@ -435,17 +751,17 @@ export default function HarvestsPage() {
     );
 
     if (!selectedHarvest) {
-      setError("Please select a valid harvest.");
+      setError(copy.validHarvestRequired);
       return;
     }
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      setError("Enter a sale quantity greater than zero.");
+      setError(copy.positiveSaleQuantity);
       return;
     }
 
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-      setError("Enter a selling price greater than zero.");
+      setError(copy.positiveSalePrice);
       return;
     }
 
@@ -453,12 +769,12 @@ export default function HarvestsPage() {
       !/^\d{4}-\d{2}-\d{2}$/.test(saleForm.sale_date) ||
       Number.isNaN(Date.parse(saleForm.sale_date))
     ) {
-      setError("Please select a valid sale date.");
+      setError(copy.validSaleDate);
       return;
     }
 
     if (saleForm.sale_date > getToday()) {
-      setError("Sale date cannot be in the future.");
+      setError(copy.futureSaleDate);
       return;
     }
 
@@ -466,7 +782,10 @@ export default function HarvestsPage() {
 
     if (quantity > remainingQuantity) {
       setError(
-        `Only ${remainingQuantity} ${selectedHarvest.unit} remaining for this harvest.`,
+        copy.insufficientHarvest(
+          formatNumber(remainingQuantity, locale),
+          copy.unitNames[selectedHarvest.unit],
+        ),
       );
       return;
     }
@@ -478,7 +797,7 @@ export default function HarvestsPage() {
         await supabase.auth.getUser();
 
       if (authError) throw authError;
-      if (!authData.user) throw new Error("Please sign in again.");
+      if (!authData.user) throw new Error(copy.signInAgain);
 
       const payload = {
         user_id: authData.user.id,
@@ -496,7 +815,7 @@ export default function HarvestsPage() {
 
       if (insertError) throw insertError;
 
-      setSuccess("Sale recorded successfully.");
+      setSuccess(copy.saleSaved);
       setSaleForm(emptySaleForm());
 
       await loadData();
@@ -505,8 +824,8 @@ export default function HarvestsPage() {
       setError(
         saveError instanceof Error &&
           saveError.message.includes("available harvest")
-          ? saveError.message
-          : "We couldn't save the sale. Please try again.",
+          ? copy.availableHarvestConflict
+          : copy.saleSaveError,
       );
     } finally {
       setSaving(false);
@@ -533,7 +852,10 @@ export default function HarvestsPage() {
 
   async function deleteHarvest(harvest: HarvestRecord) {
     const confirmed = window.confirm(
-      `Delete this harvest of ${harvest.quantity} ${harvest.unit}? This cannot be undone.`,
+      copy.deleteHarvestConfirmation(
+        formatNumber(Number(harvest.quantity), locale),
+        copy.unitNames[harvest.unit],
+      ),
     );
 
     if(!confirmed) return;
@@ -546,7 +868,7 @@ export default function HarvestsPage() {
       await supabase.auth.getUser();
 
       if (authError) throw authError;
-      if (!authData.user) throw new Error("Please sign in again");
+      if (!authData.user) throw new Error(copy.signInAgain);
 
       const { error: deleteError } = await supabase
       .from("harvests")
@@ -562,21 +884,21 @@ export default function HarvestsPage() {
 
       }
 
-      setSuccess("Harvest deleted successfully");
+      setSuccess(copy.harvestDeleted);
       await loadData();
 
     } catch (deleteError) {
       console.error("failed to delete harvest: ", deleteError );
 
       setError(
-        "We couldn't delete this harvest. It may have existing sales linked to it.",
+        copy.harvestDeleteError,
       );
     }
   }
   
   async function deleteSale(sale:SaleRecord) {
     const confirmed = window.confirm(
-      "Delete this sale transaction? The quantity will be added back to the remaining harvest",
+      copy.deleteSaleConfirmation,
 
     );
 
@@ -590,7 +912,7 @@ export default function HarvestsPage() {
       await supabase.auth.getUser();
 
       if (authError) throw authError;
-      if (!authData.user) throw new Error("please Sign in ");
+      if (!authData.user) throw new Error(copy.signInAgain);
 
       const { error: deleteError } =await supabase
       .from("sales")
@@ -600,29 +922,28 @@ export default function HarvestsPage() {
 
       if (deleteError) throw deleteError;
 
-      setSuccess("sale transaction deleted successfully");
+      setSuccess(copy.saleDeleted);
       await loadData();
 
     } catch (deleteError) {
       console.error("failed to delete sale", deleteError);
-      setError("We couldn't delete this sale transaction.");
+      setError(copy.saleDeleteError);
       
     }
     
   }
 
   return (
-    <div className="page-shell">
+    <div className="page-shell" lang={locale}>
       <DashboardNavigation activePath="/dashboard/harvests" />
 
       <main className="dashboard-main page-width">
         <div className="page-heading">
           <div>
-            <p className="eyebrow">FARM MANAGEMENT</p>
-            <h1>Harvest &amp; Revenue Manager</h1>
+            <p className="eyebrow">{copy.pageEyebrow}</p>
+            <h1>{copy.pageTitle}</h1>
             <p className="page-description">
-              Track your harvests, record sales, and keep an eye on your farm&apos;s
-              earnings.
+              {copy.pageDescription}
             </p>
           </div>
         </div>
@@ -631,47 +952,51 @@ export default function HarvestsPage() {
         {success && <div className="message message-success">{success}</div>}
 
         {loading ? (
-          <div className="empty-state">Loading your harvest records...</div>
+          <div className="empty-state">{copy.loading}</div>
         ) : loadFailed ? (
           <div className="empty-state">
-            We couldn&apos;t load your harvest records. Please refresh the page.
+            {copy.loadError}
           </div>
         ) : (
           <div>
             <section className="dashboard-stats">
               <article className="stat-card">
-                <span className="stat-label">Total Harvest</span>
-                <strong className="stat-value">{harvests.length}</strong>
+                <span className="stat-label">{copy.totalHarvest}</span>
+                <strong className="stat-value">
+                  {formatNumber(harvests.length, locale)}
+                </strong>
                 <span className="stat-discription">
-                  Recorded Harvest Events
+                  {copy.harvestEvents}
                 </span>
               </article>
 
               <article className="stat-card">
-                <span className="stat-label">Sales Transaction</span>
-                <strong className="stat-value">{sales.length}</strong>
-                <span className="stat-description">
-                  Individual Sales Recorded
-                </span>
-              </article>
-
-              <article className="stat-card">
-                <span className="stat-label">Total Revenue</span>
+                <span className="stat-label">{copy.salesTransactions}</span>
                 <strong className="stat-value">
-                  {formatMoney(totalRevenue)}
+                  {formatNumber(sales.length, locale)}
                 </strong>
                 <span className="stat-description">
-                  Revenue from all recorded sales
+                  {copy.salesRecorded}
                 </span>
               </article>
 
               <article className="stat-card">
-                <span className="stat-label">This Month</span>
+                <span className="stat-label">{copy.totalRevenue}</span>
                 <strong className="stat-value">
-                  {formatMoney(monthlyRevenue)}
+                  {formatMoney(totalRevenue, locale)}
                 </strong>
                 <span className="stat-description">
-                  Revenue Earned this Month
+                  {copy.allSalesRevenue}
+                </span>
+              </article>
+
+              <article className="stat-card">
+                <span className="stat-label">{copy.thisMonth}</span>
+                <strong className="stat-value">
+                  {formatMoney(monthlyRevenue, locale)}
+                </strong>
+                <span className="stat-description">
+                  {copy.monthlyRevenue}
                 </span>
               </article>
             </section>
@@ -679,13 +1004,13 @@ export default function HarvestsPage() {
             <section className="dashboard-card">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Harvest Record</p>
+                  <p className="eyebrow">{copy.harvestRecord}</p>
                   <h2>
-                    {editingHarvestId ? "Edit Harvest" :  "Record a Harvest"}
+                    {editingHarvestId ? copy.editHarvest : copy.recordHarvest}
 
                   </h2>
                   <p className="page-description">
-                    Add details about the crops you have harvested
+                    {copy.harvestDescription}
                   </p>
                 </div>
               </div>
@@ -693,7 +1018,7 @@ export default function HarvestsPage() {
               <form className="auth-form" onSubmit={handleHarvestSubmit}>
                 <div className="form-grid">
                   <label className="field">
-                    <span>Crop</span>
+                    <span>{copy.crop}</span>
                     <select 
                     value={harvestForm.crop_id}
                     onChange={(event) => 
@@ -701,10 +1026,10 @@ export default function HarvestsPage() {
                     }
                     required
                     >
-                      <option value="">Select a Crop</option>
+                      <option value="">{copy.selectCrop}</option>
                       {crops.map((crop) => (
                         <option key={crop.id} value={crop.id} >
-                          {crop.name}
+                          {translateCropName(crop.name, locale)}
                           {crop.variety ? ` - ${crop.variety}` : ""}
                         </option>
                       ))}
@@ -712,7 +1037,7 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Harvest Date</span>
+                    <span>{copy.harvestDate}</span>
                     <input type="date" value={harvestForm.harvest_date}
                     max={getToday()}
                     onChange={(event) => updateHarvestField("harvest_date", event.target.value)
@@ -723,11 +1048,11 @@ export default function HarvestsPage() {
                   </label>
 
                     <label className="field">
-                      <span>Quantity</span>
+                      <span>{copy.quantity}</span>
                       <input type="number"
                       min="0.01"
                       step="0.01"
-                      placeholder="eg. 100"
+                      placeholder={locale === "ne" ? "जस्तै: 100" : "eg. 100"}
                       value={harvestForm.quantity}
                       onChange={(event) =>
                         updateHarvestField("quantity", event.target.value)
@@ -737,7 +1062,7 @@ export default function HarvestsPage() {
                     </label>
 
                     <label className="field">
-                    <span>Unit</span>
+                    <span>{copy.unit}</span>
                     <select
                       value={harvestForm.unit}
                       onChange={(event) =>
@@ -749,17 +1074,17 @@ export default function HarvestsPage() {
                     >
                       {units.map((unit) => (
                         <option key={unit} value={unit}>
-                          {unit.charAt(0).toUpperCase() + unit.slice(1)}
+                          {copy.unitNames[unit]}
                         </option>
                       ))}
                     </select>
                   </label>
 
                   <label className="field">
-                    <span>Notes (Optional)</span>
+                    <span>{copy.notesOptional}</span>
                     <textarea
                       rows={3}
-                      placeholder="Harvest quality, field details, etc."
+                      placeholder={copy.harvestNotesPlaceholder}
                       value={harvestForm.notes}
                       onChange={(event) =>
                         updateHarvestField("notes", event.target.value)
@@ -775,10 +1100,10 @@ export default function HarvestsPage() {
                     disabled={saving || crops.length === 0}
                   >
                     {saving
-                      ? "Saving..."
+                      ? copy.saving
                       : editingHarvestId
-                        ? "Update Harvest"
-                        : "Save Harvest"}
+                        ? copy.updateHarvest
+                        : copy.saveHarvest}
                   </button>
 
                   {editingHarvestId && (
@@ -788,15 +1113,15 @@ export default function HarvestsPage() {
                       onClick={cancelHarvestEditing}
                       disabled={saving}
                     >
-                      Cancel
+                      {copy.cancel}
                     </button>
                   )}
                 </div>
 
                 {crops.length === 0 && (
                   <p className="empty-state">
-                    You need to add a crop before recording a harvest.{" "}
-                    <Link href="/dashboard/crops">Add a crop</Link>
+                    {copy.cropRequiredPrompt}{" "}
+                    <Link href="/dashboard/crops">{copy.addCrop}</Link>
                   </p>
                 )}
                   
@@ -806,10 +1131,10 @@ export default function HarvestsPage() {
                             <section className="dashboard-card">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">SALES RECORD</p>
-                  <h2>Record a Sale</h2>
+                  <p className="eyebrow">{copy.salesRecord}</p>
+                  <h2>{copy.recordSale}</h2>
                   <p className="page-description">
-                    Record how much you sold, the price, and who bought it.
+                    {copy.saleDescription}
                   </p>
                 </div>
               </div>
@@ -817,7 +1142,7 @@ export default function HarvestsPage() {
               <form className="auth-form" onSubmit={handleSaleSubmit}>
                 <div className="form-grid">
                   <label className="field">
-                    <span>Harvest</span>
+                    <span>{copy.harvest}</span>
                     <select
                       value={saleForm.harvest_id}
                       onChange={(event) =>
@@ -825,7 +1150,7 @@ export default function HarvestsPage() {
                       }
                       required
                     >
-                      <option value="">Select a harvest</option>
+                      <option value="">{copy.selectHarvest}</option>
                       {harvests
                         .filter(
                           (harvest) =>
@@ -840,9 +1165,9 @@ export default function HarvestsPage() {
 
                           return (
                             <option key={harvest.id} value={harvest.id}>
-                              {crop?.name ?? "Unknown crop"} — {remaining}{" "}
-                              {harvest.unit} remaining (
-                              {formatDate(harvest.harvest_date)})
+                              {translateCropName(crop?.name ?? copy.unknownCrop, locale)} — {formatNumber(remaining, locale)}{" "}
+                              {copy.unitNames[harvest.unit]} {copy.remaining} (
+                              {formatDate(harvest.harvest_date, locale)})
                             </option>
                           );
                         })}
@@ -850,7 +1175,7 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Sale Date</span>
+                    <span>{copy.saleDate}</span>
                     <input
                       type="date"
                       max={getToday()}
@@ -863,12 +1188,12 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Quantity Sold</span>
+                    <span>{copy.quantitySold}</span>
                     <input
                       type="number"
                       min="0.01"
                       step="0.01"
-                      placeholder="e.g. 30"
+                      placeholder={locale === "ne" ? "जस्तै: ३०" : "e.g. 30"}
                       value={saleForm.quantity}
                       onChange={(event) =>
                         updateSaleField("quantity", event.target.value)
@@ -878,12 +1203,12 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Price per Unit (Rs.)</span>
+                    <span>{copy.pricePerUnit}</span>
                     <input
                       type="number"
                       min="0.01"
                       step="0.01"
-                      placeholder="e.g. 80"
+                      placeholder={locale === "ne" ? "जस्तै: ८०" : "e.g. 80"}
                       value={saleForm.unit_price}
                       onChange={(event) =>
                         updateSaleField("unit_price", event.target.value)
@@ -893,10 +1218,10 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Buyer (Optional)</span>
+                    <span>{copy.buyerOptional}</span>
                     <input
                       type="text"
-                      placeholder="e.g. Local market"
+                      placeholder={copy.buyerPlaceholder}
                       value={saleForm.buyer}
                       onChange={(event) =>
                         updateSaleField("buyer", event.target.value)
@@ -905,10 +1230,10 @@ export default function HarvestsPage() {
                   </label>
 
                   <label className="field">
-                    <span>Notes (Optional)</span>
+                    <span>{copy.notesOptional}</span>
                     <textarea
                       rows={3}
-                      placeholder="Payment details, quality, etc."
+                      placeholder={copy.saleNotesPlaceholder}
                       value={saleForm.notes}
                       onChange={(event) =>
                         updateSaleField("notes", event.target.value)
@@ -923,13 +1248,13 @@ export default function HarvestsPage() {
                     className="button button-primary"
                     disabled={saving || harvests.length === 0}
                   >
-                    {saving ? "Saving..." : "Save Sale"}
+                    {saving ? copy.saving : copy.saveSale}
                   </button>
                 </div>
 
                 {harvests.length === 0 && (
                   <p className="empty-state">
-                    Record a harvest before adding a sale.
+                    {copy.harvestRequiredForSale}
                   </p>
                 )}
               </form>
@@ -938,28 +1263,30 @@ export default function HarvestsPage() {
             <section className="dashboard-card">
               <div className="sectio-heading">
                 <div>
-                  <p className="eyebrow"> Your Farm Records</p>
-                  <h2> Harvest History</h2>
+                  <p className="eyebrow">{copy.farmRecords}</p>
+                  <h2>{copy.harvestHistory}</h2>
                   <p className="page-description">
-                    View and Manage all your recorded harvest
+                    {copy.harvestHistoryDescription}
                   </p>
                 </div>
 
-                <span className="tag">{harvests.length} records</span>
+                <span className="tag">
+                  {copy.records(harvests.length)}
+                </span>
 
               </div>
 
               <div className="field">
-                <label htmlFor="harvest-search">Search Harvest</label>
-                <input id="harvest-search" type="search" placeholder="Search by crop variety or notes"
+                <label htmlFor="harvest-search">{copy.searchHarvest}</label>
+                <input id="harvest-search" type="search" placeholder={copy.searchPlaceholder}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 />
                 {filteredHarvests.length === 0 ? (
                 <div className="empty-state">
                   {harvests.length === 0
-                    ? "No harvests recorded yet. Add your first harvest above."
-                    : "No harvests match your search."}
+                    ? copy.noHarvests
+                    : copy.noMatchingHarvests}
                 </div>
               ) : (
                 <div className="task-list">
@@ -973,58 +1300,53 @@ export default function HarvestsPage() {
                       <article className="task-item" key={harvest.id}>
                         <div className="task-content">
                           <div className="task-heading">
-                            <h3>{crop?.name ?? "Unknown crop"}</h3>
+                            <h3>{translateCropName(crop?.name ?? copy.unknownCrop, locale)}</h3>
                             <span className="tag">
-                              {formatDate(harvest.harvest_date)}
+                              {formatDate(harvest.harvest_date, locale)}
                             </span>
                           </div>
 
                           {crop?.variety && (
                             <p className="stat-description">
-                              Variety: {crop.variety}
+                              {copy.variety}: {crop.variety}
                             </p>
                           )}
 
                           <div className="dashboard-stats">
                             <div className="stat-card">
-                              <span className="stat-label">Harvested</span>
+                              <span className="stat-label">{copy.harvested}</span>
                               <strong className="stat-value">
-                                {Number(harvest.quantity).toLocaleString(
-                                  "en-NP",
-                                )}{" "}
-                                {harvest.unit}
+                                {formatNumber(Number(harvest.quantity), locale)}{" "}
+                                {copy.unitNames[harvest.unit]}
                               </strong>
                             </div>
 
                             <div className="stat-card">
-                              <span className="stat-label">Sold</span>
+                              <span className="stat-label">{copy.sold}</span>
                               <strong className="stat-value">
-                                {totals.soldQuantity.toLocaleString("en-NP")}{" "}
-                                {harvest.unit}
+                                {formatNumber(totals.soldQuantity, locale)}{" "}
+                                {copy.unitNames[harvest.unit]}
                               </strong>
                             </div>
 
                             <div className="stat-card">
-                              <span className="stat-label">Remaining</span>
+                              <span className="stat-label">{copy.remainingQuantity}</span>
                               <strong className="stat-value">
-                                {totals.remainingQuantity.toLocaleString(
-                                  "en-NP",
-                                )}{" "}
-                                {harvest.unit}
+                                {formatNumber(totals.remainingQuantity, locale)}{" "}
+                                {copy.unitNames[harvest.unit]}
                               </strong>
                             </div>
 
                             <div className="stat-card">
-                              <span className="stat-label">Revenue</span>
+                              <span className="stat-label">{copy.revenue}</span>
                               <strong className="stat-value">
-                                {formatMoney(totals.revenue)}
+                                {formatMoney(totals.revenue, locale)}
                               </strong>
                             </div>
                           </div>
 
                           <p className="stat-description">
-                            {totals.salesCount} sale transaction
-                            {totals.salesCount === 1 ? "" : "s"}
+                            {copy.saleTransactionCount(totals.salesCount)}
                           </p>
 
                           {harvest.notes && (
@@ -1049,7 +1371,7 @@ export default function HarvestsPage() {
                               }}
                               disabled={totals.remainingQuantity <= 0}
                             >
-                              Record Sale
+                              {copy.recordSaleAction}
                             </button>
 
                             <button
@@ -1057,7 +1379,7 @@ export default function HarvestsPage() {
                               className="button"
                               onClick={() => startEditingHarvest(harvest)}
                             >
-                              Edit
+                              {copy.edit}
                             </button>
 
                             <button
@@ -1065,7 +1387,7 @@ export default function HarvestsPage() {
                               className="button"
                               onClick={() => deleteHarvest(harvest)}
                             >
-                              Delete
+                              {copy.delete}
                             </button>
                           </div>
                         </div>
@@ -1080,18 +1402,20 @@ export default function HarvestsPage() {
             <section className="dashboard-card">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Revenue Records</p>
-                  <h2>Sales History</h2>
+                  <p className="eyebrow">{copy.revenueRecords}</p>
+                  <h2>{copy.salesHistory}</h2>
                   <p className="page-description">
-                    Review every sale and the money earned
+                    {copy.salesHistoryDescription}
                   </p>
                 </div>
-                <span className="tag">{sales.length} transactions</span>
+                <span className="tag">
+                  {copy.transactions(sales.length)}
+                </span>
               </div>
 
               {sales.length === 0 ? (
                 <div className="empty-state">
-                  No sales recorded yet. Record your First sale above
+                  {copy.noSales}
                 </div>
               ) : (
                 <div  className="task-list">
@@ -1110,47 +1434,45 @@ export default function HarvestsPage() {
                       <article className="task-item" key={sale.id}>
                         <div className="task-content">
                           <div className="task-heading">
-                            <h3>{crop?.name ?? "Unknown crop"}</h3>
+                            <h3>{translateCropName(crop?.name ?? copy.unknownCrop, locale)}</h3>
                             <span className="tag">
-                              {formatDate(sale.sale_date)}
+                              {formatDate(sale.sale_date, locale)}
                             </span>
                           </div>
 
                           <p className="stat-description">
-                            Harvest date:{" "}
+                            {copy.harvestDateLabel}:{" "}
                             {harvest
-                              ? formatDate(harvest.harvest_date)
-                              : "Unknown"}
+                              ? formatDate(harvest.harvest_date, locale)
+                              : copy.unknown}
                           </p>
 
                           <div className="dashboard-stats">
                             <div className="stat-card">
-                              <span className="stat-label">Quantity Sold</span>
+                              <span className="stat-label">{copy.quantitySold}</span>
                               <strong className="stat-value">
-                                {Number(sale.quantity).toLocaleString(
-                                  "en-NP",
-                                )}{" "}
-                                {harvest?.unit ?? ""}
+                                {formatNumber(Number(sale.quantity), locale)}{" "}
+                                {harvest ? copy.unitNames[harvest.unit] : ""}
                               </strong>
                             </div>
 
                             <div className="stat-card">
-                              <span className="stat-label">Price Per Unit</span>
+                              <span className="stat-label">{copy.pricePerUnit}</span>
                               <strong className="stat-value">
-                                {formatMoney(Number(sale.unit_price))}
+                                {formatMoney(Number(sale.unit_price), locale)}
                               </strong>
                             </div>
 
                             <div className="stat-card">
-                              <span className="stat-label">Total Revenue</span>
+                              <span className="stat-label">{copy.totalRevenue}</span>
                               <strong className="stat-value">
-                                {formatMoney(saleRevenue)}
+                                {formatMoney(saleRevenue, locale)}
                               </strong>
                             </div>
                           </div>
 
                           <p className="stat-description">
-                            Buyer: {sale.buyer?.trim() || "Not specified"}
+                            {copy.buyer}: {sale.buyer?.trim() || copy.notSpecified}
                           </p>
 
                           {sale.notes && (
@@ -1163,7 +1485,7 @@ export default function HarvestsPage() {
                               className="button"
                               onClick={() => deleteSale(sale)}
                             >
-                              Delete Sale
+                              {copy.deleteSale}
                             </button>
                           </div>
                         </div>
