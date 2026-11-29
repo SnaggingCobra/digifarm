@@ -53,7 +53,41 @@ type InventoryTransaction = {
   created_at: string;
 };
 
+type HarvestRecord = {
+  id: string;
+  crop_id: string;
+  quantity: number | string;
+  unit: string;
+};
+
+type SaleRecord = {
+  harvest_id: string;
+  quantity: number | string;
+};
+
+type ProduceStock = {
+  cropId: string;
+  cropName: string;
+  unit: string;
+  quantity: number;
+};
+
 type InventoryFormMode = "new" | "purchase" | "usage";
+
+const unitOptions = [
+  "kg",
+  "g",
+  "quintal",
+  "ton",
+  "litre",
+  "ml",
+  "piece",
+  "bag",
+  "crate",
+  "dozen",
+  "bunch",
+  "box",
+] as const;
 
 function formatQuantity(value: number | string) {
   const quantity = Number(value);
@@ -77,6 +111,8 @@ export default function InventoryPage() {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [crops, setCrops] = useState<CropOption[]>([]);
   const [transactions, setTransactions] = useState<InventoryTransaction[]>([]);
+  const [harvests, setHarvests] = useState<HarvestRecord[]>([]);
+  const [sales, setSales] = useState<SaleRecord[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -118,7 +154,13 @@ export default function InventoryPage() {
         return;
       }
 
-      const [inventoryResult, cropResult, transactionResult] =
+      const [
+        inventoryResult,
+        cropResult,
+        transactionResult,
+        harvestResult,
+        saleResult,
+      ] =
         await Promise.all([
           supabase
             .from("inventory_items")
@@ -142,17 +184,31 @@ export default function InventoryPage() {
             .eq("user_id", authData.user.id)
             .order("transaction_date", { ascending: false })
             .order("created_at", { ascending: false }),
+
+          supabase
+            .from("harvests")
+            .select("id, crop_id, quantity, unit")
+            .eq("user_id", authData.user.id),
+
+          supabase
+            .from("sales")
+            .select("harvest_id, quantity")
+            .eq("user_id", authData.user.id),
         ]);
 
       if (inventoryResult.error) throw inventoryResult.error;
       if (cropResult.error) throw cropResult.error;
       if (transactionResult.error) throw transactionResult.error;
+      if (harvestResult.error) throw harvestResult.error;
+      if (saleResult.error) throw saleResult.error;
 
       setItems((inventoryResult.data ?? []) as InventoryItem[]);
       setCrops((cropResult.data ?? []) as CropOption[]);
       setTransactions(
         (transactionResult.data ?? []) as InventoryTransaction[],
       );
+      setHarvests((harvestResult.data ?? []) as HarvestRecord[]);
+      setSales((saleResult.data ?? []) as SaleRecord[]);
     } catch (loadError) {
       setLoadFailed(true);
       setError(
@@ -458,6 +514,45 @@ export default function InventoryPage() {
   const categoryCount = new Set(
     activeItems.map((item) => item.category),
   ).size;
+  const isCustomUnit = !unitOptions.some((option) => option === unit);
+  const produceStock = useMemo(() => {
+    const cropNames = new Map(crops.map((crop) => [crop.id, crop.name]));
+    const soldByHarvest = new Map<string, number>();
+
+    for (const sale of sales) {
+      soldByHarvest.set(
+        sale.harvest_id,
+        (soldByHarvest.get(sale.harvest_id) ?? 0) + Number(sale.quantity),
+      );
+    }
+
+    const stockByCropAndUnit = new Map<string, ProduceStock>();
+    for (const harvest of harvests) {
+      const quantity =
+        Number(harvest.quantity) - (soldByHarvest.get(harvest.id) ?? 0);
+      if (!Number.isFinite(quantity) || quantity <= 0) continue;
+
+      const cropName = cropNames.get(harvest.crop_id);
+      if (!cropName) continue;
+
+      const key = `${harvest.crop_id}:${harvest.unit}`;
+      const existing = stockByCropAndUnit.get(key);
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        stockByCropAndUnit.set(key, {
+          cropId: harvest.crop_id,
+          cropName,
+          unit: harvest.unit,
+          quantity,
+        });
+      }
+    }
+
+    return Array.from(stockByCropAndUnit.values()).sort((left, right) =>
+      left.cropName.localeCompare(right.cropName),
+    );
+  }, [crops, harvests, sales]);
 
   return (
     <div className="page-shell">
@@ -533,52 +628,95 @@ export default function InventoryPage() {
               Items at or below reorder level
             </span>
           </article>
+          <article className="stat-card">
+            <span className="eyebrow" style={{ marginBottom: 0 }}>
+              Produce on Hand
+            </span>
+            <strong>{produceStock.length}</strong>
+            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
+              Harvested crop types remaining
+            </span>
+          </article>
+        </section>
+
+        <section className="dashboard-card" style={{ marginTop: 24 }}>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow" style={{ marginBottom: 6 }}>
+                From your harvest records
+              </p>
+              <h2>Produce on Hand</h2>
+              <p>
+                Harvests add to available produce, and recorded sales reduce it
+                automatically.
+              </p>
+            </div>
+            <Link
+              href="/dashboard/harvests"
+              className="button button-secondary button-small"
+            >
+              Manage harvests and sales
+            </Link>
+          </div>
+
+          {loading ? (
+            <p role="status">Loading harvested produce...</p>
+          ) : produceStock.length === 0 ? (
+            <div className="empty-state">
+              <h3>No harvested produce in stock</h3>
+              <p>
+                Record a harvest to see unsold produce here.
+              </p>
+              <Link href="/dashboard/harvests" className="text-link">
+                Record a harvest
+              </Link>
+            </div>
+          ) : (
+            <div className="task-list">
+              {produceStock.map((produce) => (
+                <article
+                  className="task-item"
+                  key={`${produce.cropId}:${produce.unit}`}
+                >
+                  <div>
+                    <strong>{produce.cropName}</strong>
+                    <p className="muted">Unsold harvest</p>
+                  </div>
+                  <strong className="inventory-transaction-quantity">
+                    {formatQuantity(produce.quantity)} {produce.unit}
+                  </strong>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="dashboard-card">
           <div className="section-heading">
             <div>
               <h2>Manage Inventory</h2>
-              <p>Add supplies and keep stock purchase records up to date.</p>
+              <p>
+                Add farm supplies or choose an action to update their stock.
+              </p>
             </div>
-            <div className="form-actions">
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => {
-                  setActiveForm(activeForm === "new" ? null : "new");
+            <div className="field" style={{ minWidth: 220 }}>
+              <label htmlFor="inventory-action">Inventory action</label>
+              <select
+                id="inventory-action"
+                value={activeForm ?? ""}
+                onChange={(event) => {
+                  setActiveForm(
+                    (event.target.value as InventoryFormMode) || null,
+                  );
                   setError("");
                 }}
                 disabled={saving}
               >
-                {activeForm === "new" ? "Close Add Form" : "+ Add Item"}
-              </button>
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={() => {
-                  setActiveForm(activeForm === "purchase" ? null : "purchase");
-                  setError("");
-                }}
-                disabled={saving}
-              >
-                {activeForm === "purchase"
-                  ? "Close Purchase Form"
-                  : "Record Purchase"}
-              </button>
-              <button
-                type="button"
-                className="button button-secondary"
-                onClick={() => {
-                  setActiveForm(activeForm === "usage" ? null : "usage");
-                  setError("");
-                }}
-                disabled={saving}
-              >
-                {activeForm === "usage"
-                  ? "Close Usage Form"
-                  : "Record Usage"}
-              </button>
+                <option value="">Choose an action</option>
+                <option value="new">Add a supply</option>
+                <option value="purchase">Record a purchase</option>
+                <option value="usage">Record supply usage</option>
+              </select>
             </div>
           </div>
 
@@ -622,17 +760,38 @@ export default function InventoryPage() {
 
                 <div className="field">
                   <label htmlFor="inventory-unit">Unit</label>
-                  <input
+                  <select
                     id="inventory-unit"
-                    type="text"
-                    value={unit}
-                    onChange={(event) => setUnit(event.target.value)}
-                    placeholder="e.g. kg, litre, piece"
-                    maxLength={24}
+                    value={isCustomUnit ? "other" : unit}
+                    onChange={(event) =>
+                      setUnit(
+                        event.target.value === "other"
+                          ? ""
+                          : event.target.value,
+                      )
+                    }
                     required
-                  />
+                  >
+                    {unitOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                    <option value="other">Other unit</option>
+                  </select>
+                  {isCustomUnit && (
+                    <input
+                      type="text"
+                      value={unit}
+                      onChange={(event) => setUnit(event.target.value)}
+                      placeholder="Enter unit"
+                      maxLength={24}
+                      aria-label="Custom inventory unit"
+                      required
+                    />
+                  )}
                   <span className="muted">
-                    Enter a unit only; add the quantity in the quantity field.
+                    Choose a common unit or enter a custom one.
                   </span>
                 </div>
 

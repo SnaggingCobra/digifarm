@@ -5,9 +5,29 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { FarmImage } from "@/components/farm-image";
 import { createClient } from "@/utils/supabase/client";
-import { ppid } from "process";
-import { deepStrictEqual } from "assert";
-import { runInContext } from "vm";
+
+const popularCrops = [
+  "Rice",
+  "Maize",
+  "Wheat",
+  "Millet",
+  "Barley",
+  "Buckwheat",
+  "Potato",
+  "Tomato",
+  "Onion",
+  "Cauliflower",
+  "Cabbage",
+  "Mustard",
+  "Lentil",
+  "Chickpea",
+  "Soybean",
+  "Tea",
+  "Coffee",
+  "Ginger",
+  "Garlic",
+  "Chilli",
+] as const;
 
 const cropImages: Record<string, string> = {
   rice: "/rice.jpg",
@@ -17,6 +37,20 @@ const cropImages: Record<string, string> = {
   mustard: "/mustard.jpg",
   potato: "/potato.jpg",
   cauliflower: "/cauliflower.jpg",
+  millet: "/crops/millet.jpg",
+  barley: "/crops/barley.jpg",
+  buckwheat: "/crops/buckwheat.jpg",
+  tomato: "/crops/tomato.jpg",
+  onion: "/crops/onion.jpg",
+  cabbage: "/crops/cabbage.jpg",
+  lentil: "/crops/lentil.jpg",
+  chickpea: "/crops/chickpea.jpg",
+  soybean: "/crops/soybean.jpg",
+  tea: "/crops/tea.jpg",
+  coffee: "/crops/coffee.jpg",
+  ginger: "/crops/ginger.jpg",
+  garlic: "/crops/garlic.jpg",
+  chilli: "/crops/chilli.jpg",
 };
 
 function getCropImage(name: string) {
@@ -55,6 +89,12 @@ export default function CropsPage() {
   const [success, setSuccess] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(baseForm);
+  const [customCropSelected, setCustomCropSelected] = useState(false);
+  const selectedCrop = popularCrops.find(
+    (crop) => crop.toLowerCase() === form.name.trim().toLowerCase(),
+  );
+  const isCustomCrop =
+    customCropSelected || (Boolean(form.name) && !selectedCrop);
 
   const loadCrops = useCallback(async () => {
     try {
@@ -106,6 +146,7 @@ export default function CropsPage() {
 
   function resetForm() {
     setForm(baseForm);
+    setCustomCropSelected(false);
     setEditingId(null);
   }
 
@@ -214,6 +255,12 @@ if (editingId) {
 
   function startEdit(crop: CropRecord) {
     setEditingId(crop.id);
+    setCustomCropSelected(
+      !popularCrops.some(
+        (popularCrop) =>
+          popularCrop.toLowerCase() === crop.name.trim().toLowerCase(),
+      ),
+    );
     setForm({
       name: crop.name,
       variety: crop.variety ?? "",
@@ -251,8 +298,39 @@ if (editingId) {
 
             <form className="auth-form" onSubmit={handleSubmit} style={{ marginTop: 20 }}>
               <div className="field">
-                <label htmlFor="crop-name">Crop name</label>
-                <input id="crop-name" value={form.name} onChange={(event) => updateField("name", event.target.value)} required maxLength={100} />
+                <label htmlFor="crop-name">Crop</label>
+                <select
+                  id="crop-name"
+                  value={isCustomCrop ? "other" : selectedCrop ?? ""}
+                  onChange={(event) => {
+                    setCustomCropSelected(event.target.value === "other");
+                    updateField(
+                      "name",
+                      event.target.value === "other" ? "" : event.target.value,
+                    );
+                  }}
+                  required
+                >
+                  <option value="" disabled>
+                    Choose a crop
+                  </option>
+                  {popularCrops.map((crop) => (
+                    <option key={crop} value={crop}>
+                      {crop}
+                    </option>
+                  ))}
+                  <option value="other">Other crop</option>
+                </select>
+                {isCustomCrop && (
+                  <input
+                    aria-label="Custom crop name"
+                    placeholder="Enter crop name"
+                    value={form.name}
+                    onChange={(event) => updateField("name", event.target.value)}
+                    required
+                    maxLength={100}
+                  />
+                )}
               </div>
 
               <div className="field">
