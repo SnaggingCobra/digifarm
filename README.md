@@ -18,6 +18,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also supported for projects still using the legacy anon key. Never put a service-role or secret key in a `NEXT_PUBLIC_` variable.
 
+The dashboard's seven-day forecast asks for browser location permission only after the farmer selects **Use my location**. Coordinates are sent to Open-Meteo for the forecast and are not saved to the farm profile. Local development uses Open-Meteo's free API for evaluation. For production, set the server-only `OPEN_METEO_API_KEY` to an Open-Meteo key with a commercial-use license. The API key must never use a `NEXT_PUBLIC_` prefix.
+
 Then start the application:
 
 ```bash

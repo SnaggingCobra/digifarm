@@ -1,16 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { authErrorMessage } from "@/utils/supabase/auth";
 import {
-  farmerDetails,
   metadataText,
   readTasks,
   taskLimit,
   type NotebookTask,
 } from "@/utils/supabase/farm";
-import { FarmerFields } from "@/components/auth/farm-fields";
 import { Icon } from "@/components/icon";
 
 type FarmProfile = {
@@ -30,16 +29,18 @@ type FarmNotebookProps = {
   initialProfile: FarmProfile | null;
 };
 
+type CropOption = {
+  id: string;
+  name: string;
+  variety: string | null;
+};
+
 export function FarmNotebook({
   userId,
   email,
   initialMetadata,
   initialProfile,
 }: FarmNotebookProps) {
-  const [profile, setProfile] = useState<FarmProfile | null>(
-    initialProfile
-  );
-
   const [metadata, setMetadata] = useState(initialMetadata);
 
   const [tasks, setTasks] = useState(() =>
@@ -47,69 +48,49 @@ export function FarmNotebook({
   );
 
   const [title, setTitle] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [taskCropId, setTaskCropId] = useState("");
+  const [priority, setPriority] = useState<NotebookTask["priority"]>("normal");
+  const [crops, setCrops] = useState<CropOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function saveProfile(
-    form: FormData
-  ) {
-    if (busy) return;
+  useEffect(() => {
+    let cancelled = false;
 
-    setBusy(true);
-    setError("");
-    setSuccess("");
+    async function loadCrops() {
+      try {
+        const supabase = createClient();
+        const { data: current, error: userError } =
+          await supabase.auth.getUser();
 
-    try {
-      const details = farmerDetails(form);
+        if (userError) throw userError;
+        if (!current.user || current.user.id !== userId) {
+          throw new Error("Please sign in again to load your crops.");
+        }
 
-      const supabase = createClient();
+        const { data, error: cropError } = await supabase
+          .from("crops")
+          .select("id, name, variety")
+          .eq("user_id", userId)
+          .order("name", { ascending: true });
 
-      const { data: current, error: userError } =
-        await supabase.auth.getUser();
-
-      if (userError) throw userError;
-
-      if (!current.user || current.user.id !== userId) {
-        setError(
-          "Your account session changed. Sign in again before saving."
-        );
-        return;
+        if (cropError) throw cropError;
+        if (!cancelled) setCrops((data ?? []) as CropOption[]);
+      } catch (loadError) {
+        if (!cancelled) {
+          console.error("Failed to load crops for notebook tasks", loadError);
+          setError(authErrorMessage(loadError));
+        }
       }
-
-      const { data: updatedProfile, error: profileError } =
-        await supabase
-          .from("profiles")
-          .upsert(
-            {
-              id: userId,
-              full_name: details.full_name,
-              phone: details.phone,
-              farm_name: details.farm_name,
-              farm_location: details.farm_location,
-              farm_size: details.farm_size,
-              land_unit: details.land_unit,
-            },
-            {
-              onConflict: "id",
-            }
-          )
-          .select(
-            "id, full_name, phone, farm_name, farm_location, farm_size, land_unit"
-          )
-          .single();
-
-      if (profileError) throw profileError;
-
-      setProfile(updatedProfile);
-
-      setSuccess("Farm details saved to your account.");
-    } catch (saveError) {
-      setError(authErrorMessage(saveError));
-    } finally {
-      setBusy(false);
     }
-  }
+
+    void loadCrops();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   async function saveTaskMetadata(
     change: (
@@ -184,6 +165,18 @@ export function FarmNotebook({
       setError("Enter a task using 1 to 120 characters.");
       return;
     }
+    if (
+      dueDate &&
+      (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+        Number.isNaN(Date.parse(dueDate)))
+    ) {
+      setError("Choose a valid task due date.");
+      return;
+    }
+    if (taskCropId && !crops.some((crop) => crop.id === taskCropId)) {
+      setError("Choose a valid crop for this task.");
+      return;
+    }
 
     const saved = await saveTaskMetadata(
       (current) => {
@@ -204,6 +197,9 @@ export function FarmNotebook({
               id: crypto.randomUUID(),
               title: trimmed,
               done: false,
+              dueDate: dueDate || null,
+              cropId: taskCropId || null,
+              priority,
             },
           ],
         };
@@ -213,6 +209,9 @@ export function FarmNotebook({
 
     if (saved) {
       setTitle("");
+      setDueDate("");
+      setTaskCropId("");
+      setPriority("normal");
     }
   }
 
@@ -258,17 +257,22 @@ export function FarmNotebook({
   ).length;
 
   const farmName =
-    profile?.farm_name ||
+    initialProfile?.farm_name ||
     metadataText(metadata.farm_name);
 
   const fullName =
-    profile?.full_name ||
+    initialProfile?.full_name ||
     metadataText(metadata.full_name);
 
   const farmLocation =
-    profile?.farm_location ||
+    initialProfile?.farm_location ||
     metadataText(metadata.farm_location);
 
+  const phone =
+    initialProfile?.phone || metadataText(metadata.phone);
+
+  const farmSize = initialProfile?.farm_size;
+  const landUnit = initialProfile?.land_unit;
   const displayEmail = email || "No email available";
 
   return (
@@ -388,6 +392,57 @@ export function FarmNotebook({
               />
             </div>
 
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="task-due-date">Due date (optional)</label>
+                <input
+                  id="task-due-date"
+                  type="date"
+                  value={dueDate}
+                  onChange={(event) => setDueDate(event.target.value)}
+                  disabled={busy || tasks.length >= taskLimit}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="task-crop">Related crop (optional)</label>
+                <select
+                  id="task-crop"
+                  value={taskCropId}
+                  onChange={(event) => setTaskCropId(event.target.value)}
+                  disabled={busy || tasks.length >= taskLimit}
+                >
+                  <option value="">No crop selected</option>
+                  {crops.map((crop) => (
+                    <option key={crop.id} value={crop.id}>
+                      {crop.name}
+                      {crop.variety ? ` — ${crop.variety}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="task-priority">Priority</label>
+                <select
+                  id="task-priority"
+                  value={priority}
+                  onChange={(event) =>
+                    setPriority(
+                      event.target.value === "high"
+                        ? "high"
+                        : event.target.value === "low"
+                          ? "low"
+                          : "normal",
+                    )
+                  }
+                  disabled={busy || tasks.length >= taskLimit}
+                >
+                  <option value="low">Low</option>
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+
             <button
               className="button button-primary button-small self-start"
               disabled={
@@ -440,7 +495,19 @@ export function FarmNotebook({
                     />
 
                     <span className="break-words [overflow-wrap:anywhere]">
-                      {task.title}
+                      <strong>{task.title}</strong>
+                      <span className="task-meta">
+                        {task.dueDate && <span>Due {task.dueDate}</span>}
+                        {task.cropId && (
+                          <span>
+                            {crops.find((crop) => crop.id === task.cropId)?.name ??
+                              "Crop"}
+                          </span>
+                        )}
+                        <span className="tag">
+                          {task.priority} priority
+                        </span>
+                      </span>
                     </span>
                   </label>
 
@@ -477,37 +544,41 @@ export function FarmNotebook({
             Farm details
           </h2>
 
-          <p className="muted my-3 break-words text-sm">
-            {displayEmail}
+          <dl className="farm-profile-summary">
+            <div>
+              <dt>Farm name</dt>
+              <dd>{farmName || "Not added yet"}</dd>
+            </div>
+            <div>
+              <dt>Farm location</dt>
+              <dd>{farmLocation || "Not added yet"}</dd>
+            </div>
+            <div>
+              <dt>Farm size</dt>
+              <dd>
+                {farmSize == null
+                  ? "Not added yet"
+                  : `${farmSize}${landUnit ? ` ${landUnit}` : ""}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Contact phone</dt>
+              <dd>{phone || "Not added yet"}</dd>
+            </div>
+            <div>
+              <dt>Account email</dt>
+              <dd>{displayEmail}</dd>
+            </div>
+          </dl>
+          <p className="muted my-3 text-sm">
+            Update your farm information from Settings.
           </p>
-
-          <form
-            className="auth-form"
-            onSubmit={(event) => {
-                event.preventDefault();
-                saveProfile(new FormData(event.currentTarget));
-            }}
+          <Link
+            href="/dashboard/settings"
+            className="button button-secondary"
           >
-            <fieldset
-              disabled={busy}
-              className="auth-form min-w-0 border-0 p-0"
-            >
-              <FarmerFields
-                metadata={profile ?? metadata}
-              />
-
-              <button
-                type="submit"
-                className="button button-secondary"
-              >
-                <Icon name="check" />
-
-                {busy
-                  ? "Saving..."
-                  : "Save farm details"}
-              </button>
-            </fieldset>
-          </form>
+            Manage farm details
+          </Link>
         </section>
       </div>
     </>

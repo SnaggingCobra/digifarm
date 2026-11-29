@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { MonthlyPerformanceChart } from "@/app/dashboard/monthly-performance-chart";
 import {
   createClient,
   getVerifiedUser,
@@ -109,6 +110,17 @@ export default async function AnalyticsPage() {
     (total, expense) => total + Number(expense.amount),
     0,
   );
+
+  const expensesByCategory = Array.from(
+    expenseRecords.reduce((totals, expense) => {
+      totals.set(
+        expense.category,
+        (totals.get(expense.category) ?? 0) + Number(expense.amount),
+      );
+      return totals;
+    }, new Map<string, number>()),
+    ([category, amount]) => ({ category, amount }),
+  ).sort((left, right) => right.amount - left.amount);
 
   const totalRevenue = salesRecords.reduce(
     (total, sale) =>
@@ -228,10 +240,10 @@ export default async function AnalyticsPage() {
     });
   });
 
-  const monthlyPerformance = Array.from({ length: 6 }, (_, index) => {
+  const monthlyPerformance = Array.from({ length: 12 }, (_, index) => {
     const date = new Date();
     date.setDate(1);
-    date.setMonth(date.getMonth() - (5 - index));
+    date.setMonth(date.getMonth() - (11 - index));
 
     const monthKey = `${date.getFullYear()}-${String(
       date.getMonth() + 1,
@@ -250,58 +262,21 @@ export default async function AnalyticsPage() {
       .reduce((total, expense) => total + Number(expense.amount), 0);
 
     return {
-      month: date.toLocaleDateString("en-NP", { month: "short" }),
+      label: date.toLocaleDateString("en-NP", {
+        month: "short",
+        year: "2-digit",
+      }),
       revenue,
       expenses,
       profit: revenue - expenses,
     };
   });
 
-  const monthlyChartMaximum = Math.max(
-    1,
-    ...monthlyPerformance.flatMap((month) => [
-      month.revenue,
-      month.expenses,
-    ]),
-  );
-
   const netProfit = totalRevenue - totalExpenses;
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-
-          <nav
-            aria-label="Dashboard navigation"
-            className="flex flex-wrap items-center gap-4"
-          >
-            <Link href="/dashboard" className="text-link text-sm">
-              Dashboard
-            </Link>
-            <Link href="/dashboard/crops" className="text-link text-sm">
-              Crops
-            </Link>
-            <Link href="/dashboard/expenses" className="text-link text-sm">
-              Expenses
-            </Link>
-            <Link href="/dashboard/harvests" className="text-link text-sm">
-              Harvests
-            </Link>
-            <Link href="/dashboard/analytics" className="text-link text-sm">
-              Analytics
-            </Link>
-            <Link href="/dashboard/notebook" className="text-link text-sm">
-              Notebook
-            </Link>
-            <Link href="/dashboard/settings" className="text-link text-sm">
-              Settings
-            </Link>
-            <LogoutButton />
-          </nav>
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard/analytics" />
 
       <main className="page-width dashboard-main">
         <div className="dashboard-welcome">
@@ -378,6 +353,40 @@ export default async function AnalyticsPage() {
         </section>
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
+          <p className="eyebrow">Spending overview</p>
+          <h2>Expenses by Category</h2>
+          {expensesByCategory.length === 0 ? (
+            <p className="muted" style={{ marginTop: 12 }}>
+              Record expenses to see where farm spending goes.
+            </p>
+          ) : (
+            <div className="expense-category-breakdown">
+              {expensesByCategory.map(({ category, amount }) => {
+                const share =
+                  totalExpenses > 0
+                    ? Math.round((amount / totalExpenses) * 100)
+                    : 0;
+
+                return (
+                  <div key={category}>
+                    <div className="expense-category-heading">
+                      <strong>{category}</strong>
+                      <strong>{formatMoney(amount)}</strong>
+                    </div>
+                    <progress
+                      aria-label={`${category}: ${share}% of total expenses`}
+                      max={totalExpenses || 1}
+                      value={amount}
+                    />
+                    <span className="muted">{share}% of total expenses</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="dashboard-card" style={{ marginTop: 24 }}>
           <div
             style={{
               display: "flex",
@@ -445,102 +454,7 @@ export default async function AnalyticsPage() {
           )}
         </section>
 
-        <section className="dashboard-card" style={{ marginTop: 24 }}>
-          <p className="eyebrow">Financial trends</p>
-          <h2
-            style={{
-              fontSize: "1.7rem",
-              color: "var(--farm-green-deep)",
-            }}
-          >
-            Monthly Performance
-          </h2>
-
-          <div
-            style={{
-              display: "flex",
-              gap: 18,
-              flexWrap: "wrap",
-              marginTop: 16,
-              fontSize: "0.9rem",
-            }}
-          >
-            <span>🟢 Revenue</span>
-            <span>🟠 Expenses</span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
-              gap: 12,
-              alignItems: "end",
-              marginTop: 24,
-              minHeight: 220,
-            }}
-          >
-            {monthlyPerformance.map((month, index) => (
-              <div
-                key={`${month.month}-${index}`}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 8,
-                  minWidth: 0,
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "end",
-                    justifyContent: "center",
-                    gap: 5,
-                    width: "100%",
-                    height: 160,
-                    borderBottom: "1px solid rgba(28, 42, 35, 0.15)",
-                  }}
-                >
-                  <div
-                    title={`Revenue: ${formatMoney(month.revenue)}`}
-                    style={{
-                      width: "35%",
-                      maxWidth: 28,
-                      height: `${(month.revenue / monthlyChartMaximum) * 100}%`,
-                      minHeight: month.revenue > 0 ? 4 : 0,
-                      background: "#39865A",
-                      borderRadius: "5px 5px 0 0",
-                    }}
-                  />
-                  <div
-                    title={`Expenses: ${formatMoney(month.expenses)}`}
-                    style={{
-                      width: "35%",
-                      maxWidth: 28,
-                      height: `${(month.expenses / monthlyChartMaximum) * 100}%`,
-                      minHeight: month.expenses > 0 ? 4 : 0,
-                      background: "#D99A43",
-                      borderRadius: "5px 5px 0 0",
-                    }}
-                  />
-                </div>
-
-                <strong style={{ fontSize: "0.85rem" }}>{month.month}</strong>
-
-                <span
-                  style={{
-                    fontSize: "0.75rem",
-                    color: month.profit >= 0 ? "#287A45" : "#B42318",
-                    textAlign: "center",
-                  }}
-                >
-                  {month.profit >= 0 ? "+" : "-"}
-                  {formatMoney(Math.abs(month.profit))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <MonthlyPerformanceChart months={monthlyPerformance} />
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
           <p className="eyebrow">Production overview</p>

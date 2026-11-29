@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { CalendarWeather } from "@/app/dashboard/calendar-weather";
 import { FarmImage } from "@/components/farm-image";
 import { createClient, getVerifiedUser } from "@/utils/supabase/server";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
+import { readTasks, type NotebookTask } from "@/utils/supabase/farm";
 
 function getGreeting(fullName: string) {
   const hour = new Date().getHours();
@@ -52,16 +54,17 @@ export default async function DashboardPage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const { data: crops, error: cropsError } = await supabase
-    .from("crops")
-    .select("id, name, variety, status")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
   const [
+    { data: crops, error: cropsError },
     { data: expenses, error: expensesError },
     { data: harvests, error: harvestsError },
+    { data: sales, error: salesError },
   ] = await Promise.all([
+    supabase
+      .from("crops")
+      .select("id, name, variety, status, planting_date, expected_harvest_date")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
     supabase
       .from("expenses")
       .select(
@@ -72,7 +75,11 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("harvests")
-      .select("crop_id")
+      .select("crop_id, harvest_date")
+      .eq("user_id", user.id),
+    supabase
+      .from("sales")
+      .select("quantity, unit_price, sale_date")
       .eq("user_id", user.id),
   ]);
 
@@ -80,6 +87,12 @@ export default async function DashboardPage() {
     console.warn("Could not load harvests for dashboard crop status:", {
       code: harvestsError.code,
       message: harvestsError.message,
+    });
+  }
+  if (salesError) {
+    console.warn("Could not load sales for dashboard revenue:", {
+      code: salesError.code,
+      message: salesError.message,
     });
   }
 
@@ -103,6 +116,63 @@ export default async function DashboardPage() {
           : total,
         0,
       ) ?? 0;
+  const totalRevenue = salesError
+    ? null
+    : sales?.reduce(
+        (total, sale) =>
+          total + Number(sale.quantity) * Number(sale.unit_price),
+        0,
+      ) ?? 0;
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const notebookTasks = readTasks(user.user_metadata?.notebook_tasks);
+  const calendarEvents = [
+    ...notebookTasks
+      .filter(
+        (task): task is NotebookTask & { dueDate: string } =>
+          !task.done && task.dueDate !== null,
+      )
+      .map((task) => ({
+        id: `task-${task.id}`,
+        date: task.dueDate,
+        label: task.title,
+        detail: task.cropId
+          ? crops?.find((crop) => crop.id === task.cropId)?.name ?? "Related crop"
+          : "Farm task",
+        priority: task.priority,
+        href: "/dashboard/notebook",
+        kind: "task" as const,
+      })),
+    ...(crops ?? []).flatMap((crop) => [
+      ...(crop.planting_date && crop.planting_date >= today
+        ? [{
+            id: `plant-${crop.id}`,
+            date: crop.planting_date,
+            label: `Plant ${crop.name}`,
+            detail: "Crop calendar",
+            priority: "normal" as const,
+            href: "/dashboard/crops",
+            kind: "crop" as const,
+          }]
+        : []),
+      ...(crop.expected_harvest_date && crop.expected_harvest_date >= today
+        ? [{
+            id: `harvest-${crop.id}`,
+            date: crop.expected_harvest_date,
+            label: `Expected harvest: ${crop.name}`,
+            detail: "Crop calendar",
+            priority: "normal" as const,
+            href: "/dashboard/crops",
+            kind: "crop" as const,
+          }]
+        : []),
+    ]),
+  ]
+    .sort((left, right) => left.date.localeCompare(right.date));
 
   const fullName = profile?.full_name?.trim() || user.user_metadata?.full_name || "Farmer";
   const farmName = profile?.farm_name?.trim() || "My Farm";
@@ -111,24 +181,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-          <nav aria-label="Dashboard navigation" className="flex flex-wrap items-center gap-4">
-            <Link href="/dashboard" className="text-link text-sm">Dashboard</Link>
-            <Link href="/dashboard/crops" className="text-link text-sm">Crops</Link>
-            <Link href="/dashboard/expenses" className="text-link text-sm">Expenses</Link>
-            <Link href="/dashboard/harvests" className="text-link text-sm">Harvests</Link>
-            <Link href="/dashboard/notebook" className="text-link text-sm">Notebook</Link>
-            <Link href="/dashboard/settings" className="text-link text-sm">Settings</Link>
-            <LogoutButton />
-          </nav>
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard" />
 
       <main className="page-width dashboard-main">
         <section className="dashboard-welcome">
-          <div>
+          <div className="dashboard-welcome-intro">
             <p className="eyebrow" style={{ marginBottom: 8 }}>{farmName}</p>
             <h1 className="dashboard-header" style={{ margin: 0 }}>
               {getGreeting(fullName)}
@@ -138,11 +195,9 @@ export default async function DashboardPage() {
             </p>
             {profile?.farm_location && <p style={{ marginTop: 6, color: "rgba(28, 42, 35, 0.68)" }}>{profile.farm_location}</p>}
           </div>
-          <FarmImage
-            src="/healthy-farm.jpg"
-            alt="Young crops growing in a field"
-            sizes="(max-width: 900px) 100vw, 38vw"
-            className="dashboard-welcome-photo"
+          <CalendarWeather
+            initialToday={today}
+            events={calendarEvents}
           />
         </section>
 
@@ -175,8 +230,11 @@ export default async function DashboardPage() {
 
           <article className="stat-card">
             <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>Revenue</span>
-            <strong>Track your sales</strong>
-            <Link href="/dashboard/harvests" className="text-link text-sm">Open harvests →</Link>
+            <strong>{totalRevenue === null ? "—" : formatMoney(totalRevenue)}</strong>
+            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
+              {salesError ? "Unable to load sales" : `${sales?.length ?? 0} recorded sales`}
+            </span>
+            <Link href="/dashboard/analytics" className="text-link text-sm">View analytics →</Link>
           </article>
           <article className="stat-card">
             <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>This month</span>

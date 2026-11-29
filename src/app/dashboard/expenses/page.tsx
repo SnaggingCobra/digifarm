@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { createClient } from "@/utils/supabase/client";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 
@@ -221,6 +220,10 @@ useEffect(() => {
       setError("Please select a valid expense date.");
       return;
     }
+    if (form.expense_date > getToday()) {
+      setError("Expense date cannot be in the future.");
+      return;
+    }
 
     setSaving(true);
 
@@ -332,29 +335,7 @@ useEffect(() => {
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-          <nav 
-          aria-label="DashBoard Navigation"
-          className="flex flex-wrap items-center gap-4"
-          >
-            <Link href="/dashboard" className="text-link text-sm">
-            DashBoard</Link>
-            <Link href="/dashboard/crops" className="text-link text-sm">
-            Crops </Link>
-            <Link href="/dashboard/expenses" className="text-link text-sm">
-            Expenses</Link>
-            <Link href="/dashboard/harvests" className="text-link text-sm">
-            Harvests</Link>
-            <Link href="/dashboard/notebook" className="text-link text-sm">
-            Notebook</Link>
-            <Link href="/dashboard/settings" className="text-link text-sm">
-            Settings</Link>
-            <LogoutButton />
-          </nav> 
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard/expenses" />
 
       <main className="page-width dashboard-main">
         <div style={{ marginBottom: 24 }}>
@@ -487,6 +468,7 @@ useEffect(() => {
                 <input
                   id="expense-date"
                   type="date"
+                  max={getToday()}
                   value={form.expense_date}
                   onChange={(event) =>
                     updateField("expense_date", event.target.value)

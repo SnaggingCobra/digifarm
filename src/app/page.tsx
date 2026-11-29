@@ -6,12 +6,17 @@ const features = [
   { title: "Farm profile", description: "Keep your farm name, location, size, and farmer details together.", icon: "📍", image: "/farm-landscape.jpg", imageAlt: "Cultivated fields around a farm" },
   { title: "Crop records", description: "Record varieties, planting dates, expected harvests, and crop status.", icon: "🌱", image: "/healthy-farm.jpg", imageAlt: "Young crops growing in a field" },
   { title: "Expense tracking", description: "Record farm spending and optionally connect each cost to a crop.", icon: "💰", image: "/farm-inventory.jpg", imageAlt: "Gardening tools and supplies ready for farm work" },
+  { title: "Harvest sales", description: "Record harvest quantities and sales to follow farm revenue.", icon: "🌾", image: "/farm-harvest.jpg", imageAlt: "Fresh farm produce ready for harvest" },
+  { title: "Inventory", description: "Track farm supplies, purchases, usage, and low-stock levels.", icon: "📦", image: "/farm-record.jpg", imageAlt: "Farm supplies and records" },
+  { title: "Notebook", description: "Keep practical farm tasks and notes in one place.", icon: "📝", image: "/farm-irrigation.jpg", imageAlt: "Irrigation work in a growing field" },
+  { title: "Farm analytics", description: "Compare revenue and expenses, and review crop performance.", icon: "📊", image: "/maize.jpg", imageAlt: "Healthy maize crop growing in a field" },
 ];
 
 const steps = [
   "Create your farmer account",
   "Add your farm details",
-  "Record crops and expenses",
+  "Record crops, expenses, harvests, and inventory",
+  "Review your farm performance and stock levels",
 ];
 
 export default function HomePage() {
@@ -39,7 +44,7 @@ export default function HomePage() {
               Your farm, organized digitally.
             </h1>
             <p style={{ marginTop: 20, fontSize: "1.12rem", lineHeight: 1.75, color: "rgba(28, 42, 35, 0.75)", maxWidth: 640 }}>
-              DigiFarm helps farmers manage crop records, farm information, seasonal activity, expenses, and harvest planning from one calm, practical dashboard.
+              DigiFarm helps farmers manage crops, expenses, harvest sales, inventory, and farm tasks from one calm, practical dashboard.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 28 }}>
               <Link href="/signup" className="button button-primary">

@@ -16,17 +16,61 @@ export function farmerDetails(form: FormData) {
   return { full_name: fullName, phone: text("phone"), farm_name: text("farm_name"), farm_location: text("farm_location"), farm_size: size ? Number(size) : null, land_unit: unit };
 }
 
-export type NotebookTask = { id: string; title: string; done: boolean };
+export type NotebookTask = {
+  id: string;
+  title: string;
+  done: boolean;
+  dueDate: string | null;
+  cropId: string | null;
+  priority: "low" | "normal" | "high";
+};
 export const taskLimit = 12;
 
 export function readTasks(value: unknown): NotebookTask[] {
   if (!Array.isArray(value)) return [];
   const ids = new Set<string>();
-  return value.filter((task): task is NotebookTask => {
-    if (!task || typeof task !== "object" || typeof task.id !== "string" || typeof task.title !== "string" || typeof task.done !== "boolean" || task.id.length > 80 || !task.title.trim() || task.title.length > 120 || ids.has(task.id)) return false;
-    ids.add(task.id);
-    return true;
-  }).slice(0, taskLimit).map(({ id, title, done }) => ({ id, title, done }));
+  return value
+    .filter(
+      (
+        task,
+      ): task is Record<string, unknown> & {
+        id: string;
+        title: string;
+        done: boolean;
+      } => {
+        if (
+          !task ||
+          typeof task !== "object" ||
+          typeof task.id !== "string" ||
+          typeof task.title !== "string" ||
+          typeof task.done !== "boolean" ||
+          task.id.length > 80 ||
+          !task.title.trim() ||
+          task.title.length > 120 ||
+          ids.has(task.id)
+        ) {
+          return false;
+        }
+        ids.add(task.id);
+        return true;
+      },
+    )
+    .slice(0, taskLimit)
+    .map((task) => ({
+      id: task.id,
+      title: task.title,
+      done: task.done,
+      dueDate:
+        typeof task.dueDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate)
+          ? task.dueDate
+          : null,
+      cropId: typeof task.cropId === "string" ? task.cropId : null,
+      priority:
+        task.priority === "low" || task.priority === "high"
+          ? task.priority
+          : "normal",
+    }));
 }
 
 export const cropStatuses = [

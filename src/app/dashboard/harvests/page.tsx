@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { createClient } from "@/utils/supabase/client";
 const units = [ 
     "kg",
@@ -347,6 +346,11 @@ export default function HarvestsPage() {
       return;
     }
 
+    if (harvestForm.harvest_date > getToday()) {
+      setError("Harvest date cannot be in the future.");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -450,6 +454,11 @@ export default function HarvestsPage() {
       Number.isNaN(Date.parse(saleForm.sale_date))
     ) {
       setError("Please select a valid sale date.");
+      return;
+    }
+
+    if (saleForm.sale_date > getToday()) {
+      setError("Sale date cannot be in the future.");
       return;
     }
 
@@ -604,22 +613,7 @@ export default function HarvestsPage() {
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-          <nav className="header-nav">
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/dashboard/crops">Crops</Link>
-            <Link href="/dashboard/expenses">Expenses</Link>
-            <Link href="/dashboard/harvests" className="active">
-              Harvests
-            </Link>
-            <Link href="/dashboard/notebook">Notebook</Link>
-            <Link href="/dashboard/settings">Settings</Link>
-            <LogoutButton />
-          </nav>
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard/harvests" />
 
       <main className="dashboard-main page-width">
         <div className="page-heading">
@@ -720,6 +714,7 @@ export default function HarvestsPage() {
                   <label className="field">
                     <span>Harvest Date</span>
                     <input type="date" value={harvestForm.harvest_date}
+                    max={getToday()}
                     onChange={(event) => updateHarvestField("harvest_date", event.target.value)
                       
                     }
@@ -858,6 +853,7 @@ export default function HarvestsPage() {
                     <span>Sale Date</span>
                     <input
                       type="date"
+                      max={getToday()}
                       value={saleForm.sale_date}
                       onChange={(event) =>
                         updateSaleField("sale_date", event.target.value)

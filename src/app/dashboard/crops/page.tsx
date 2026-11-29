@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { FarmImage } from "@/components/farm-image";
 import { createClient } from "@/utils/supabase/client";
 import { ppid } from "process";
@@ -229,19 +228,7 @@ if (editingId) {
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-          <nav aria-label="Farm navigation" className="flex flex-wrap items-center gap-4">
-            <Link href="/dashboard" className="text-link text-sm">Dashboard</Link>
-            <Link href="/dashboard/expenses" className="text-link text-sm">Expenses</Link>
-            <Link href="/dashboard/harvests" className="text-link text-sm">Harvests</Link>
-            <Link href="/dashboard/notebook" className="text-link text-sm">Notebook</Link>
-            <Link href="/dashboard/settings" className="text-link text-sm">Settings</Link>
-            <LogoutButton />
-          </nav>
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard/crops" />
 
       <main className="page-width dashboard-main">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>

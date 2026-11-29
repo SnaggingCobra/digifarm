@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Brand } from "@/components/brand";
-import { LogoutButton } from "@/components/auth/logout-button";
+import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { createClient } from "@/utils/supabase/client";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 
@@ -171,6 +170,10 @@ export default function InventoryPage() {
       setError("Please enter an item name and unit.");
       return;
     }
+    if (unit.trim().length > 24) {
+      setError("Unit must be 24 characters or fewer.");
+      return;
+    }
 
     const parsedReorderLevel = Number(reorderLevel);
 
@@ -286,6 +289,15 @@ export default function InventoryPage() {
     const cost =
       purchaseCost.trim() === "" ? null : Number(purchaseCost);
 
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate) ||
+      Number.isNaN(Date.parse(purchaseDate)) ||
+      purchaseDate > getLocalDateInputValue()
+    ) {
+      setError("Enter a valid purchase date that is not in the future.");
+      return;
+    }
+
     if (!selectedItemId) {
       setError("Please select an inventory item.");
       return;
@@ -355,6 +367,15 @@ export default function InventoryPage() {
 
   const handleRecordUsage = async () => {
     const quantity = Number(usageQuantity);
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(usageDate) ||
+      Number.isNaN(Date.parse(usageDate)) ||
+      usageDate > getLocalDateInputValue()
+    ) {
+      setError("Enter a valid usage date that is not in the future.");
+      return;
+    }
 
     if (!usageItemId) {
       setError("Please select an inventory item.");
@@ -431,44 +452,16 @@ export default function InventoryPage() {
     (item) =>
       Number(item.current_quantity) <= Number(item.reorder_level),
   );
+  const futureTransactionCount = transactions.filter(
+    (transaction) => transaction.transaction_date > getLocalDateInputValue(),
+  ).length;
   const categoryCount = new Set(
     activeItems.map((item) => item.category),
   ).size;
 
   return (
     <div className="page-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <Brand />
-          <nav
-            aria-label="Dashboard navigation"
-            className="flex flex-wrap items-center gap-4"
-          >
-            <Link href="/dashboard" className="text-link text-sm">
-              Dashboard
-            </Link>
-            <Link href="/dashboard/crops" className="text-link text-sm">
-              Crops
-            </Link>
-            <Link href="/dashboard/expenses" className="text-link text-sm">
-              Expenses
-            </Link>
-            <Link href="/dashboard/harvests" className="text-link text-sm">
-              Harvests
-            </Link>
-            <Link href="/dashboard/inventory" className="text-link text-sm">
-              Inventory
-            </Link>
-            <Link href="/dashboard/notebook" className="text-link text-sm">
-              Notebook
-            </Link>
-            <Link href="/dashboard/settings" className="text-link text-sm">
-              Settings
-            </Link>
-            <LogoutButton />
-          </nav>
-        </div>
-      </header>
+      <DashboardNavigation activePath="/dashboard/inventory" />
 
       <main className="page-width dashboard-main">
         <div style={{ marginBottom: 24 }}>
@@ -495,6 +488,15 @@ export default function InventoryPage() {
           >
             {error}
           </p>
+        )}
+
+        {futureTransactionCount > 0 && (
+          <div className="farm-data-warning" role="status">
+            <strong>
+              {futureTransactionCount} inventory transaction{futureTransactionCount === 1 ? "" : "s"} have a future date.
+            </strong>
+            <span>Review those entries; they are still included in stock history.</span>
+          </div>
         )}
 
         <section
@@ -626,8 +628,12 @@ export default function InventoryPage() {
                     value={unit}
                     onChange={(event) => setUnit(event.target.value)}
                     placeholder="e.g. kg, litre, piece"
+                    maxLength={24}
                     required
                   />
+                  <span className="muted">
+                    Enter a unit only; add the quantity in the quantity field.
+                  </span>
                 </div>
 
                 <div className="field">
@@ -768,6 +774,7 @@ export default function InventoryPage() {
                   <input
                     id="purchase-date"
                     type="date"
+                    max={getLocalDateInputValue()}
                     value={purchaseDate}
                     onChange={(event) => setPurchaseDate(event.target.value)}
                     required
@@ -879,6 +886,7 @@ export default function InventoryPage() {
                   <input
                     id="usage-date"
                     type="date"
+                    max={getLocalDateInputValue()}
                     value={usageDate}
                     onChange={(event) => setUsageDate(event.target.value)}
                     required
@@ -1025,8 +1033,8 @@ export default function InventoryPage() {
                           fontSize: "0.9rem",
                         }}
                       >
-                        Reorder level: {formatQuantity(item.reorder_level)}{" "}
-                        {item.unit}
+                        Reorder level: {formatQuantity(item.reorder_level)} ·
+                        Unit: {item.unit}
                       </p>
                     </div>
 
@@ -1043,8 +1051,9 @@ export default function InventoryPage() {
                           fontSize: "1.2rem",
                         }}
                       >
-                        {formatQuantity(item.current_quantity)} {item.unit}
+                        {formatQuantity(item.current_quantity)}
                       </strong>
+                      <span className="tag">Unit: {item.unit}</span>
                       <span
                         style={{
                           color: "rgba(28, 42, 35, 0.65)",
@@ -1112,9 +1121,12 @@ export default function InventoryPage() {
                         </p>
                       )}
                     </div>
-                    <strong>
-                      {quantityLabel} {item?.unit ?? ""}
-                    </strong>
+                    <div className="inventory-transaction-quantity">
+                      <strong>{quantityLabel}</strong>
+                      {item?.unit && (
+                        <span className="tag">Unit: {item.unit}</span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
