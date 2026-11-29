@@ -4,7 +4,7 @@ DigiFarm is a farm management website for keeping everyday farm records in one
 place. Farmers can track crops, expenses, harvests and sales, supplies, farm
 equipment, and upcoming tasks.
 
-## What it can do
+## Features
 
 - Keep a farm profile and crop records, including planting and expected harvest
   dates.

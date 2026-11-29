@@ -8,23 +8,166 @@ import { createClient, getVerifiedUser } from "@/utils/supabase/server";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 import { readTasks, type NotebookTask } from "@/utils/supabase/farm";
 
-function getGreeting(fullName: string) {
-  const hour = new Date().getHours();
-  const name = fullName || "Farmer";
+const dashboardCopy = {
+  en: {
+    unavailable: "Your farm is temporarily unavailable.",
+    returnToSignIn: "Return to sign in",
+    morning: (name: string) => `Good Morning, ${name}`,
+    afternoon: (name: string) => `Good Afternoon, ${name}`,
+    evening: (name: string) => `Good Evening, ${name}`,
+    todaySummary: "Here's what's happening on your farm today.",
+    profileLoadError: "We couldn't load your farm information. Please try again.",
+    activeCrops: "Active Crops",
+    farmSize: "Farm Size",
+    expenses: "Expenses",
+    revenue: "Revenue",
+    thisMonth: "This month",
+    farmExpenses: "Farm expenses",
+    unableLoadCropTotal: "Unable to load crop total",
+    unableLoadExpenses: "Unable to load expenses",
+    unableLoadSales: "Unable to load sales",
+    recorded: (count: number) => `${count} recorded`,
+    recordedSales: (count: number) => `${count} recorded sales`,
+    viewAnalytics: "View analytics →",
+    expenseOverview: "Expense overview",
+    recentExpenses: "Recent expenses",
+    viewAll: "View all",
+    expensesLoadError: "We couldn't load your expenses.",
+    tryAgain: "Please try again.",
+    noExpenses: "No expenses recorded yet",
+    firstExpensePrompt: "Record your first farm expense to see it here.",
+    addExpense: "Add an expense",
+    cropOverview: "Crop overview",
+    yourCrops: "Your crops",
+    cropsLoadError: "We couldn't load your crops right now.",
+    noCrops: "No crops added yet",
+    firstCropPrompt: "Add your first crop to start managing your farm plan.",
+    addFirstCrop: "Add your first crop",
+    harvested: "harvested",
+    planned: "planned",
+    growing: "growing",
+    ready: "ready",
+    completed: "completed",
+    relatedCrop: "Related crop",
+    farmTask: "Farm task",
+    cropCalendar: "Crop calendar",
+    plantCrop: (name: string) => `Plant ${name}`,
+    expectedHarvest: (name: string) => `Expected harvest: ${name}`,
+    emptyFieldAlt: "An open field ready for the next crop",
+    riceAlt: "Rice growing in a green field",
+    expenseImageAlt: "Farm supplies and tools laid out for planning",
+    manageCrops: "Manage Crops",
+    manageCropsDescription: "Update crop status, planting dates, and harvest plans.",
+    trackExpenses: "Track Expenses",
+    trackExpensesDescription: "Record spending and connect costs to your crops.",
+    manageHarvests: "Manage Harvests",
+    manageHarvestsDescription: "Record harvests, track remaining stock, and manage sales.",
+    farmSettings: "Farm Settings",
+    farmSettingsDescription: "Update farmer and farm information with ease.",
+    farmNotebook: "Farm Notebook",
+    farmNotebookDescription: "Keep a short list of tasks for your farm.",
+  },
+  ne: {
+    unavailable: "तपाईंको खेतबारी अहिले उपलब्ध छैन।",
+    returnToSignIn: "साइन इनमा फर्कनुहोस्",
+    morning: (name: string) => `शुभ प्रभात, ${name}`,
+    afternoon: (name: string) => `शुभ दिउँसो, ${name}`,
+    evening: (name: string) => `शुभ साँझ, ${name}`,
+    todaySummary: "आज तपाईंको खेतबारीमा के हुँदैछ, यहाँ हेर्नुहोस्।",
+    profileLoadError: "खेतबारीको विवरण लोड भएन। कृपया फेरि प्रयास गर्नुहोस्।",
+    activeCrops: "सक्रिय बाली",
+    farmSize: "खेतको क्षेत्रफल",
+    expenses: "खर्च",
+    revenue: "बिक्री आम्दानी",
+    thisMonth: "यो महिना",
+    farmExpenses: "खेतबारीको खर्च",
+    unableLoadCropTotal: "बालीको संख्या लोड गर्न सकिएन",
+    unableLoadExpenses: "खर्च लोड गर्न सकिएन",
+    unableLoadSales: "बिक्री विवरण लोड गर्न सकिएन",
+    recorded: (count: number) => `${count} वटा अभिलेख`,
+    recordedSales: (count: number) => `${count} वटा बिक्री अभिलेख`,
+    viewAnalytics: "विश्लेषण हेर्नुहोस् →",
+    expenseOverview: "खर्चको झलक",
+    recentExpenses: "हालका खर्च",
+    viewAll: "सबै हेर्नुहोस्",
+    expensesLoadError: "खर्च लोड गर्न सकिएन।",
+    tryAgain: "कृपया फेरि प्रयास गर्नुहोस्।",
+    noExpenses: "अहिलेसम्म खर्च अभिलेख गरिएको छैन",
+    firstExpensePrompt: "खर्च यहाँ हेर्न आफ्नो पहिलो खेतबारी खर्च अभिलेख गर्नुहोस्।",
+    addExpense: "खर्च थप्नुहोस्",
+    cropOverview: "बालीको झलक",
+    yourCrops: "तपाईंका बाली",
+    cropsLoadError: "अहिले बालीहरू लोड गर्न सकिएन।",
+    noCrops: "अहिलेसम्म बाली थपिएको छैन",
+    firstCropPrompt: "खेतबारीको योजना बनाउन पहिलो बाली थप्नुहोस्।",
+    addFirstCrop: "पहिलो बाली थप्नुहोस्",
+    harvested: "भित्र्याइएको",
+    planned: "योजना गरिएको",
+    growing: "बढ्दै गरेको",
+    ready: "तयार",
+    completed: "सम्पन्न",
+    relatedCrop: "सम्बन्धित बाली",
+    farmTask: "खेतबारीको काम",
+    cropCalendar: "बाली पात्रो",
+    plantCrop: (name: string) => `${name} रोप्नुहोस्`,
+    expectedHarvest: (name: string) => `${name} भित्र्याउने अनुमानित समय`,
+    emptyFieldAlt: "अर्को बाली लगाउन तयार खुला खेत",
+    riceAlt: "हरियो खेतमा हुर्किरहेको धान",
+    expenseImageAlt: "खेतबारीका सामग्री र औजारहरू",
+    manageCrops: "बाली व्यवस्थापन",
+    manageCropsDescription: "बालीको अवस्था, रोप्ने मिति र भित्र्याउने योजनाहरू मिलाउनुहोस्।",
+    trackExpenses: "खर्च अभिलेख",
+    trackExpensesDescription: "खर्च लेख्नुहोस् र चाहनुहुन्छ भने बालीसँग जोड्नुहोस्।",
+    manageHarvests: "बाली भित्र्याइ व्यवस्थापन",
+    manageHarvestsDescription: "भित्र्याएको बाली लेख्नुहोस्, बाँकी मौज्दात हेर्नुहोस् र बिक्री मिलाउनुहोस्।",
+    farmSettings: "खेतबारीको सेटिङ",
+    farmSettingsDescription: "किसान र खेतबारीको विवरण अद्यावधिक गर्नुहोस्।",
+    farmNotebook: "खेतबारीको टिपोट",
+    farmNotebookDescription: "खेतबारीका कामहरूको छोटो सूची राख्नुहोस्।",
+  },
+} as const;
 
-  if (hour < 12) return `Good Morning, ${name}`;
-  if (hour < 18) return `Good Afternoon, ${name}`;
-  return `Good Evening, ${name}`;
+type DashboardLocale = keyof typeof dashboardCopy;
+
+function getDashboardLocale(): DashboardLocale {
+  return "en";
 }
 
-function formatMoney(amount: number) {
-  return `Rs. ${new Intl.NumberFormat("en-NP", {
+function getCropStatusLabel(status: string, locale: DashboardLocale) {
+  const copy = dashboardCopy[locale];
+  const statusLabels: Record<string, string> = {
+    planned: copy.planned,
+    growing: copy.growing,
+    ready: copy.ready,
+    completed: copy.completed,
+    harvested: copy.harvested,
+  };
+
+  return statusLabels[status] ?? status;
+}
+
+function getGreeting(fullName: string, locale: DashboardLocale) {
+  const hour = new Date().getHours();
+  const copy = dashboardCopy[locale];
+
+  if (hour < 12) return copy.morning(fullName);
+  if (hour < 18) return copy.afternoon(fullName);
+  return copy.evening(fullName);
+}
+
+function formatMoney(amount: number, locale: DashboardLocale) {
+  const numberLocale = locale === "ne" ? "ne-NP" : "en-NP";
+  const currencyPrefix = locale === "ne" ? "रु." : "Rs.";
+
+  return `${currencyPrefix} ${new Intl.NumberFormat(numberLocale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount)}`;
 }
 
 export default async function DashboardPage() {
+  const locale = getDashboardLocale();
+  const copy = dashboardCopy[locale];
   const { user, error } = await getVerifiedUser();
 
   if (!user) {
@@ -32,12 +175,12 @@ export default async function DashboardPage() {
       return (
         <main className="page-width dashboard-main">
           <Brand />
-          <h1 className="mt-10 font-serif text-3xl">Your farm is temporarily unavailable.</h1>
+          <h1 className="mt-10 font-serif text-3xl">{copy.unavailable}</h1>
           <p className="form-message error" role="alert">
             {error}
           </p>
           <Link className="button button-primary" href="/login">
-            Return to sign in
+            {copy.returnToSignIn}
           </Link>
         </main>
       );
@@ -141,8 +284,8 @@ export default async function DashboardPage() {
         date: task.dueDate,
         label: task.title,
         detail: task.cropId
-          ? crops?.find((crop) => crop.id === task.cropId)?.name ?? "Related crop"
-          : "Farm task",
+          ? crops?.find((crop) => crop.id === task.cropId)?.name ?? copy.relatedCrop
+          : copy.farmTask,
         priority: task.priority,
         href: "/dashboard/notebook",
         kind: "task" as const,
@@ -152,8 +295,8 @@ export default async function DashboardPage() {
         ? [{
             id: `plant-${crop.id}`,
             date: crop.planting_date,
-            label: `Plant ${crop.name}`,
-            detail: "Crop calendar",
+            label: copy.plantCrop(crop.name),
+            detail: copy.cropCalendar,
             priority: "normal" as const,
             href: "/dashboard/crops",
             kind: "crop" as const,
@@ -163,8 +306,8 @@ export default async function DashboardPage() {
         ? [{
             id: `harvest-${crop.id}`,
             date: crop.expected_harvest_date,
-            label: `Expected harvest: ${crop.name}`,
-            detail: "Crop calendar",
+            label: copy.expectedHarvest(crop.name),
+            detail: copy.cropCalendar,
             priority: "normal" as const,
             href: "/dashboard/crops",
             kind: "crop" as const,
@@ -174,13 +317,18 @@ export default async function DashboardPage() {
   ]
     .sort((left, right) => left.date.localeCompare(right.date));
 
-  const fullName = profile?.full_name?.trim() || user.user_metadata?.full_name || "Farmer";
-  const farmName = profile?.farm_name?.trim() || "My Farm";
+  const fullName =
+    profile?.full_name?.trim() ||
+    user.user_metadata?.full_name ||
+    (locale === "ne" ? "किसान" : "Farmer");
+  const farmName =
+    profile?.farm_name?.trim() ||
+    (locale === "ne" ? "मेरो खेतबारी" : "My Farm");
   const farmSize = profile?.farm_size ?? null;
   const landUnit = profile?.land_unit || "Not added";
 
   return (
-    <div className="page-shell">
+    <div className="page-shell" lang={locale}>
       <DashboardNavigation activePath="/dashboard" />
 
       <main className="page-width dashboard-main">
@@ -188,10 +336,10 @@ export default async function DashboardPage() {
           <div className="dashboard-welcome-intro">
             <p className="eyebrow" style={{ marginBottom: 8 }}>{farmName}</p>
             <h1 className="dashboard-header" style={{ margin: 0 }}>
-              {getGreeting(fullName)}
+              {getGreeting(fullName, locale)}
             </h1>
             <p style={{ marginTop: 10, color: "rgba(28, 42, 35, 0.68)" }}>
-              Here&apos;s what&apos;s happening on your farm today.
+              {copy.todaySummary}
             </p>
             {profile?.farm_location && <p style={{ marginTop: 6, color: "rgba(28, 42, 35, 0.68)" }}>{profile.farm_location}</p>}
           </div>
@@ -203,58 +351,58 @@ export default async function DashboardPage() {
 
         {profileError && (
           <p className="form-message error" role="alert" style={{ marginTop: 18 }}>
-            We couldn&apos;t load your farm information. Please try again.
+            {copy.profileLoadError}
           </p>
         )}
 
         <section className="dashboard-stats" style={{ marginTop: 24 }}>
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>Active Crops</span>
+            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.activeCrops}</span>
             <strong>{activeCrops ?? "—"}</strong>
-            {cropsError && <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>Unable to load crop total</span>}
+            {cropsError && <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>{copy.unableLoadCropTotal}</span>}
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>Farm Size</span>
+            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.farmSize}</span>
             <strong>{farmSize ?? "—"}</strong>
             <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>{landUnit}</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>Expenses</span>
-            <strong>{totalExpenses === null ? "—" : formatMoney(totalExpenses)}</strong>
+            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.expenses}</span>
+            <strong>{totalExpenses === null ? "—" : formatMoney(totalExpenses, locale)}</strong>
             <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-              {expensesError ? "Unable to load expenses" : `${expenses?.length ?? 0} recorded`}
+              {expensesError ? copy.unableLoadExpenses : copy.recorded(expenses?.length ?? 0)}
             </span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>Revenue</span>
-            <strong>{totalRevenue === null ? "—" : formatMoney(totalRevenue)}</strong>
+            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.revenue}</span>
+            <strong>{totalRevenue === null ? "—" : formatMoney(totalRevenue, locale)}</strong>
             <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-              {salesError ? "Unable to load sales" : `${sales?.length ?? 0} recorded sales`}
+              {salesError ? copy.unableLoadSales : copy.recordedSales(sales?.length ?? 0)}
             </span>
-            <Link href="/dashboard/analytics" className="text-link text-sm">View analytics →</Link>
+            <Link href="/dashboard/analytics" className="text-link text-sm">{copy.viewAnalytics}</Link>
           </article>
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>This month</span>
-            <strong>{monthlyExpenses === null ? "—" : formatMoney(monthlyExpenses)}</strong>
-            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>Farm expenses</span>
+            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.thisMonth}</span>
+            <strong>{monthlyExpenses === null ? "—" : formatMoney(monthlyExpenses, locale)}</strong>
+            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>{copy.farmExpenses}</span>
           </article>
         </section>
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div>
-              <p className="eyebrow" style={{ marginBottom: 0 }}>Expense overview</p>
-              <h2 style={{ fontSize: "1.7rem", color: "var(--farm-green-deep)" }}>Recent expenses</h2>
+              <p className="eyebrow" style={{ marginBottom: 0 }}>{copy.expenseOverview}</p>
+              <h2 style={{ fontSize: "1.7rem", color: "var(--farm-green-deep)" }}>{copy.recentExpenses}</h2>
             </div>
-            <Link href="/dashboard/expenses" className="text-link text-sm">View all</Link>
+            <Link href="/dashboard/expenses" className="text-link text-sm">{copy.viewAll}</Link>
           </div>
           {expensesError ? (
             <p className="form-message error" role="alert" style={{ marginTop: 18 }}>
-              We couldn&apos;t load your expenses.{" "}
-              {getSupabaseErrorMessage(expensesError) ?? "Please try again."}
+              {copy.expensesLoadError}{" "}
+              {getSupabaseErrorMessage(expensesError) ?? copy.tryAgain}
             </p>
           ) : expenses?.length ? (
             <div style={{ marginTop: 18, display: "grid", gap: 12 }}>
@@ -265,15 +413,15 @@ export default async function DashboardPage() {
                     {expense.description && <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>{expense.description}</p>}
                     <span style={{ color: "rgba(28, 42, 35, 0.7)", fontSize: "0.9rem" }}>{expense.expense_date}</span>
                   </div>
-                  <strong>{formatMoney(Number(expense.amount))}</strong>
+                  <strong>{formatMoney(Number(expense.amount), locale)}</strong>
                 </div>
               ))}
             </div>
           ) : (
             <div className="empty-state" style={{ marginTop: 18 }}>
-              <h3>No expenses recorded yet</h3>
-              <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>Record your first farm expense to see it here.</p>
-              <Link href="/dashboard/expenses" className="button button-primary" style={{ marginTop: 8 }}>Add an expense</Link>
+              <h3>{copy.noExpenses}</h3>
+              <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>{copy.firstExpensePrompt}</p>
+              <Link href="/dashboard/expenses" className="button button-primary" style={{ marginTop: 8 }}>{copy.addExpense}</Link>
             </div>
           )}
         </section>
@@ -281,15 +429,15 @@ export default async function DashboardPage() {
         <section className="dashboard-card" style={{ marginTop: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div>
-              <p className="eyebrow" style={{ marginBottom: 0 }}>Crop overview</p>
-              <h2 style={{ fontSize: "2rem", color: "var(--farm-green-deep)" }}>Your crops</h2>
+              <p className="eyebrow" style={{ marginBottom: 0 }}>{copy.cropOverview}</p>
+              <h2 style={{ fontSize: "2rem", color: "var(--farm-green-deep)" }}>{copy.yourCrops}</h2>
             </div>
-            <Link href="/dashboard/crops" className="text-link text-sm">View all →</Link>
+            <Link href="/dashboard/crops" className="text-link text-sm">{copy.viewAll} →</Link>
           </div>
 
           {cropsError ? (
             <p className="form-message error" role="alert" style={{ marginTop: 18 }}>
-              We couldn&apos;t load your crops right now.
+              {copy.cropsLoadError}
             </p>
           ) : crops && crops.length > 0 ? (
             <div style={{ marginTop: 20, display: "grid", gap: 14 }}>
@@ -301,8 +449,8 @@ export default async function DashboardPage() {
                   </div>
                   <span className="tag" style={{ textTransform: "capitalize" }}>
                     {harvestedCropIds.has(crop.id) && crop.status !== "completed"
-                      ? "harvested"
-                      : crop.status}
+                      ? copy.harvested
+                      : getCropStatusLabel(crop.status, locale)}
                   </span>
                 </div>
               ))}
@@ -311,14 +459,14 @@ export default async function DashboardPage() {
             <div className="empty-state" style={{ marginTop: 18 }}>
               <FarmImage
                 src="/farm-empty.jpg"
-                alt="An open field ready for the next crop"
+                alt={copy.emptyFieldAlt}
                 sizes="(max-width: 640px) 90vw, 340px"
                 className="empty-state-photo"
               />
-              <h3>No crops added yet</h3>
-              <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>Add your first crop to start managing your farm plan.</p>
+              <h3>{copy.noCrops}</h3>
+              <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>{copy.firstCropPrompt}</p>
               <Link href="/dashboard/crops" className="button button-primary" style={{ marginTop: 8 }}>
-                Add your first crop
+                {copy.addFirstCrop}
               </Link>
             </div>
           )}
@@ -328,13 +476,13 @@ export default async function DashboardPage() {
           <Link href="/dashboard/crops" className="dashboard-card dashboard-action-card">
             <FarmImage
               src="/rice.jpg"
-              alt="Rice growing in a green field"
+              alt={copy.riceAlt}
               sizes="(max-width: 900px) 100vw, 33vw"
               className="dashboard-action-photo"
             />
             <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>Manage Crops</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>Update crop status, planting dates, and harvest plans.</p>
+              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.manageCrops}</h3>
+              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.manageCropsDescription}</p>
             </div>
           </Link>
 
@@ -343,37 +491,37 @@ export default async function DashboardPage() {
 
             
             src="/farm-inventory.jpg"
-              alt="Farm supplies and tools laid out for planning"
+              alt={copy.expenseImageAlt}
             
             sizes="(max-width: 900px) 100vw, 33vw"
               className="dashboard-action-photo"
             />
             <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>Track Expenses</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>Record spending and connect costs to your crops.</p>
+              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.trackExpenses}</h3>
+              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.trackExpensesDescription}</p>
             </div>
           </Link>
 
           <Link href="/dashboard/harvests" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
             <div className="dashboard-action-copy">
               <div style={{ fontSize: "2.2rem" }}>🌾</div>
-              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>Manage Harvests</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>Record harvests, track remaining stock, and manage sales.</p>
+              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.manageHarvests}</h3>
+              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.manageHarvestsDescription}</p>
             </div>
           </Link>
 
           <Link href="/dashboard/settings" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
             <div className="dashboard-action-copy">
               <div style={{ fontSize: "2.2rem" }}>⚙️</div>
-              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>Farm Settings</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>Update farmer and farm information with ease.</p>
+              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.farmSettings}</h3>
+              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.farmSettingsDescription}</p>
             </div>
           </Link>
 
           <Link href="/dashboard/notebook" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
             <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>Farm Notebook</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>Keep a short list of tasks for your farm.</p>
+              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.farmNotebook}</h3>
+              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.farmNotebookDescription}</p>
             </div>
           </Link>
         </section>

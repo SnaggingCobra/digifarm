@@ -524,14 +524,7 @@ export default function SettingsPage() {
                   disabled={resettingRecords}
                 >
                   Cancel
-                </button>
-                <button className="deletre this">
-                  <main>
-                    <h3> 
-                      <Hel></Hel>
-                      </h3>
-                  </main>
-                  </button>
+    </button>
               </div>
             </div>
           )}
