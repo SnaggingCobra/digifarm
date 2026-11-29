@@ -12,9 +12,10 @@ type InventoryCategory =
   | "Pesticides"
   | "Tools"
   | "Equipment"
-  | "Others";
+  | "Others"
+  | "Assets";
 
-const categories: InventoryCategory[] = [
+const supplyCategories: InventoryCategory[] = [
   "Seeds",
   "Fertilizers",
   "Pesticides",
@@ -22,6 +23,8 @@ const categories: InventoryCategory[] = [
   "Equipment",
   "Others",
 ];
+const ASSET_CATEGORY: InventoryCategory = "Assets";
+const NEW_ITEM_ID = "__new_item__";
 
 type InventoryItem = {
   id: string;
@@ -31,6 +34,8 @@ type InventoryItem = {
   unit: string;
   current_quantity: number | string;
   reorder_level: number | string;
+  asset_purchase_date: string | null;
+  asset_purchase_cost: number | string | null;
   is_active: boolean;
   created_at: string;
 };
@@ -72,7 +77,7 @@ type ProduceStock = {
   quantity: number;
 };
 
-type InventoryFormMode = "new" | "purchase" | "usage";
+type InventoryFormMode = "purchase" | "usage";
 
 const unitOptions = [
   "kg",
@@ -116,6 +121,7 @@ export default function InventoryPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
 
   const [activeForm, setActiveForm] = useState<InventoryFormMode | null>(null);
@@ -124,8 +130,6 @@ export default function InventoryPage() {
   const [unit, setUnit] = useState("kg");
   const [reorderLevel, setReorderLevel] = useState("0");
 
-  const [initialStockQuantity, setInitialStockQuantity] = useState("0");
-  const [initialStockCost, setInitialStockCost] = useState("");
   const [selectedItemId, setSelectedItemId] = useState("");
   const [purchaseQuantity, setPurchaseQuantity] = useState("");
   const [purchaseCost, setPurchaseCost] = useState("");
@@ -165,7 +169,7 @@ export default function InventoryPage() {
           supabase
             .from("inventory_items")
             .select(
-              "id, user_id, name, category, unit, current_quantity, reorder_level, is_active, created_at",
+              "id, user_id, name, category, unit, current_quantity, reorder_level, asset_purchase_date, asset_purchase_cost, is_active, created_at",
             )
             .eq("user_id", authData.user.id)
             .order("name", { ascending: true }),
@@ -221,129 +225,12 @@ export default function InventoryPage() {
     }
   }, [supabase]);
 
-  const handleAddItem = async () => {
-    if (!name.trim() || !unit.trim()) {
-      setError("Please enter an item name and unit.");
-      return;
-    }
-    if (unit.trim().length > 24) {
-      setError("Unit must be 24 characters or fewer.");
-      return;
-    }
-
-    const parsedReorderLevel = Number(reorderLevel);
-
-    if (!Number.isFinite(parsedReorderLevel) || parsedReorderLevel < 0) {
-      setError("Reorder level must be a valid number greater than or equal to 0.");
-      return;
-    }
-
-    const parsedInitialStock = Number(initialStockQuantity);
-    const parsedInitialStockCost =
-      initialStockCost.trim() === "" ? null : Number(initialStockCost);
-
-    if (!Number.isFinite(parsedInitialStock) || parsedInitialStock < 0) {
-      setError("Initial stock must be a valid number greater than or equal to 0.");
-      return;
-    }
-
-    if (
-      parsedInitialStockCost !== null &&
-      (!Number.isFinite(parsedInitialStockCost) || parsedInitialStockCost < 0)
-    ) {
-      setError("Unit cost must be a valid amount greater than or equal to 0.");
-      return;
-    }
-
-    if (parsedInitialStock === 0 && parsedInitialStockCost !== null) {
-      setError("Enter an initial stock quantity to record its unit cost.");
-      return;
-    }
-
-    setSaving(true);
-    setError("");
-
-    try {
-      const { data: authData, error: authError } =
-        await supabase.auth.getUser();
-
-      if (authError) throw authError;
-
-      if (!authData.user) {
-        window.location.replace("/login?notice=session");
-        return;
-      }
-
-      const { data: newItem, error: saveError } = await supabase
-        .from("inventory_items")
-        .insert({
-          user_id: authData.user.id,
-          name: name.trim(),
-          category,
-          unit: unit.trim(),
-          reorder_level: parsedReorderLevel,
-        })
-        .select("id")
-        .single();
-
-      if (saveError) {
-        setError(
-          getSupabaseErrorMessage(saveError) ?? "Could not save inventory item."
-        );
-        return;
-      }
-
-      let initialPurchaseError: string | undefined;
-
-      if (parsedInitialStock > 0) {
-        try {
-          const { error: purchaseError } = await supabase
-            .from("inventory_transactions")
-            .insert({
-              user_id: authData.user.id,
-              item_id: newItem.id,
-              transaction_type: "purchase",
-              quantity: parsedInitialStock,
-              unit_cost: parsedInitialStockCost,
-            });
-
-          if (purchaseError) throw purchaseError;
-        } catch (purchaseError) {
-          initialPurchaseError =
-            getSupabaseErrorMessage(purchaseError) ??
-            "The initial stock could not be recorded.";
-        }
-      }
-
-      setName("");
-      setCategory("Seeds");
-      setUnit("kg");
-      setReorderLevel("0");
-      setInitialStockQuantity("0");
-      setInitialStockCost("");
-      setActiveForm(null);
-
-      await loadData();
-
-      if (initialPurchaseError) {
-        setError(
-          `The item was created, but its initial stock purchase was not recorded. ${initialPurchaseError} You can record the purchase using the Purchase Stock action.`,
-        );
-      }
-    } catch (saveError) {
-      setError(
-        getSupabaseErrorMessage(saveError) ??
-          "Something went wrong. Please try again.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handlePurchaseStock = async () => {
     const quantity = Number(purchaseQuantity);
     const cost =
       purchaseCost.trim() === "" ? null : Number(purchaseCost);
+    const isNewItem = selectedItemId === NEW_ITEM_ID;
+    const isAsset = isNewItem && category === ASSET_CATEGORY;
 
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate) ||
@@ -355,23 +242,49 @@ export default function InventoryPage() {
     }
 
     if (!selectedItemId) {
-      setError("Please select an inventory item.");
+      setError("Select an existing supply or choose to add a new item.");
       return;
     }
 
-    if (!Number.isFinite(quantity) || quantity <= 0) {
+    if (isNewItem && !name.trim()) {
+      setError("Enter a name for the new item.");
+      return;
+    }
+
+    if (isNewItem && category !== ASSET_CATEGORY && !unit.trim()) {
+      setError("Choose or enter a unit for the new supply.");
+      return;
+    }
+
+    if (
+      isNewItem &&
+      category !== ASSET_CATEGORY &&
+      (!Number.isFinite(Number(reorderLevel)) || Number(reorderLevel) < 0)
+    ) {
+      setError("Low-stock level must be zero or greater.");
+      return;
+    }
+
+    if (!isAsset && (!Number.isFinite(quantity) || quantity <= 0)) {
       setError("Purchase quantity must be greater than 0.");
       return;
     }
 
     if (cost !== null && (!Number.isFinite(cost) || cost < 0)) {
-      setError("Unit cost must be a valid amount greater than or equal to 0.");
+      setError("Purchase cost must be a valid amount greater than or equal to 0.");
+      return;
+    }
+
+    if (isAsset && cost === null) {
+      setError("Enter the asset's purchase cost.");
       return;
     }
 
     setSaving(true);
     setError("");
+    setSuccess("");
 
+    let createdSupply = false;
     try {
       const { data: authData, error: authError } =
         await supabase.auth.getUser();
@@ -383,27 +296,53 @@ export default function InventoryPage() {
         return;
       }
 
-      const { error: purchaseError } = await supabase
-        .from("inventory_transactions")
-        .insert({
-          user_id: authData.user.id,
-          item_id: selectedItemId,
-          transaction_type: "purchase",
-          quantity,
-          unit_cost: cost,
-          transaction_date: purchaseDate,
-          notes: purchaseNotes.trim() || null,
-        });
+      let itemId = selectedItemId;
+      if (isNewItem) {
+        const { data: newItem, error: itemError } = await supabase
+          .from("inventory_items")
+          .insert({
+            user_id: authData.user.id,
+            name: name.trim(),
+            category,
+            unit: isAsset ? "asset" : unit.trim(),
+            reorder_level: isAsset ? 0 : Number(reorderLevel),
+            asset_purchase_date: isAsset ? purchaseDate : null,
+            asset_purchase_cost: isAsset ? cost : null,
+          })
+          .select("id")
+          .single();
 
-      if (purchaseError) {
-        setError(
-          getSupabaseErrorMessage(purchaseError) ??
-            "Could not record the purchase.",
+        if (itemError) throw itemError;
+        itemId = newItem.id;
+        createdSupply = !isAsset;
+      }
+
+      if (isAsset) {
+        setSuccess(`${name.trim()} added to your farm assets.`);
+      } else {
+        const { error: purchaseError } = await supabase
+          .from("inventory_transactions")
+          .insert({
+            user_id: authData.user.id,
+            item_id: itemId,
+            transaction_type: "purchase",
+            quantity,
+            unit_cost: cost,
+            transaction_date: purchaseDate,
+            notes: purchaseNotes.trim() || null,
+          });
+
+        if (purchaseError) throw purchaseError;
+        setSuccess(
+          isNewItem ? "Supply added and purchase recorded." : "Purchase recorded.",
         );
-        return;
       }
 
       setSelectedItemId("");
+      setName("");
+      setCategory("Seeds");
+      setUnit("kg");
+      setReorderLevel("0");
       setPurchaseQuantity("");
       setPurchaseCost("");
       setPurchaseDate(getLocalDateInputValue());
@@ -412,9 +351,14 @@ export default function InventoryPage() {
 
       await loadData();
     } catch (purchaseError) {
+      if (createdSupply) await loadData();
       setError(
-        getSupabaseErrorMessage(purchaseError) ??
-          "Something went wrong while recording the purchase.",
+        createdSupply
+          ? `The new supply was created, but its purchase could not be recorded. ${
+              getSupabaseErrorMessage(purchaseError) ?? "Try recording the purchase again."
+            }`
+          : getSupabaseErrorMessage(purchaseError) ??
+              "Something went wrong while recording the purchase.",
       );
     } finally {
       setSaving(false);
@@ -504,7 +448,13 @@ export default function InventoryPage() {
   }, [loadData]);
 
   const activeItems = items.filter((item) => item.is_active);
-  const lowStockItems = activeItems.filter(
+  const activeSupplies = activeItems.filter(
+    (item) => item.category !== ASSET_CATEGORY,
+  );
+  const farmAssets = activeItems.filter(
+    (item) => item.category === ASSET_CATEGORY,
+  );
+  const lowStockItems = activeSupplies.filter(
     (item) =>
       Number(item.current_quantity) <= Number(item.reorder_level),
   );
@@ -512,7 +462,7 @@ export default function InventoryPage() {
     (transaction) => transaction.transaction_date > getLocalDateInputValue(),
   ).length;
   const categoryCount = new Set(
-    activeItems.map((item) => item.category),
+    activeSupplies.map((item) => item.category),
   ).size;
   const isCustomUnit = !unitOptions.some((option) => option === unit);
   const produceStock = useMemo(() => {
@@ -584,6 +534,15 @@ export default function InventoryPage() {
             {error}
           </p>
         )}
+        {success && (
+          <p
+            className="form-message success"
+            role="status"
+            style={{ marginBottom: 16 }}
+          >
+            {success}
+          </p>
+        )}
 
         {futureTransactionCount > 0 && (
           <div className="farm-data-warning" role="status">
@@ -603,11 +562,11 @@ export default function InventoryPage() {
         >
           <article className="stat-card">
             <span className="eyebrow" style={{ marginBottom: 0 }}>
-              Total Items
+              Total Supplies
             </span>
-            <strong>{activeItems.length}</strong>
+            <strong>{activeSupplies.length}</strong>
             <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-              Active inventory items
+              Consumable stock items
             </span>
           </article>
           <article className="stat-card">
@@ -637,6 +596,57 @@ export default function InventoryPage() {
               Harvested crop types remaining
             </span>
           </article>
+        </section>
+
+        <section className="dashboard-card" style={{ marginTop: 24 }}>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow" style={{ marginBottom: 6 }}>
+              Durable equipment
+            </p>
+            <h2>Farm Assets</h2>
+            <p>Tractors, tools, and other long-term equipment.</p>
+          </div>
+          <span className="tag">
+            {farmAssets.length} asset{farmAssets.length === 1 ? "" : "s"}
+          </span>
+        </div>
+
+        {loading ? (
+          <p role="status">Loading farm assets...</p>
+        ) : farmAssets.length === 0 ? (
+          <div className="empty-state">
+            <p>
+              No assets recorded yet. Register one through Record a Purchase
+              and choose Asset as its type.
+            </p>
+          </div>
+        ) : (
+          <div className="task-list">
+            {farmAssets.map((asset) => (
+              <article className="task-item" key={asset.id}>
+                <div>
+                  <strong>{asset.name}</strong>
+                  <p className="muted">
+                    Purchased{" "}
+                    {asset.asset_purchase_date
+                      ? new Date(
+                          `${asset.asset_purchase_date}T00:00:00`,
+                        ).toLocaleDateString("en-NP")
+                      : "date unavailable"}
+                  </p>
+                </div>
+                <strong>
+                  Rs.{" "}
+                  {new Intl.NumberFormat("en-NP", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(Number(asset.asset_purchase_cost ?? 0))}
+                </strong>
+              </article>
+            ))}
+          </div>
+        )}
         </section>
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
@@ -696,7 +706,8 @@ export default function InventoryPage() {
             <div>
               <h2>Manage Inventory</h2>
               <p>
-                Add farm supplies or choose an action to update their stock.
+                Record supply purchases and usage. Add a new supply as part of
+                its first purchase.
               </p>
             </div>
             <div className="field" style={{ minWidth: 220 }}>
@@ -709,166 +720,16 @@ export default function InventoryPage() {
                     (event.target.value as InventoryFormMode) || null,
                   );
                   setError("");
+                  setSuccess("");
                 }}
                 disabled={saving}
               >
                 <option value="">Choose an action</option>
-                <option value="new">Add a supply</option>
                 <option value="purchase">Record a purchase</option>
                 <option value="usage">Record supply usage</option>
               </select>
             </div>
           </div>
-
-          {activeForm === "new" && (
-            <form
-              className="auth-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleAddItem();
-              }}
-            >
-              <div className="form-grid">
-                <div className="field">
-                  <label htmlFor="inventory-name">Item Name</label>
-                  <input
-                    id="inventory-name"
-                    type="text"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="e.g. Urea Fertilizer"
-                    required
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="inventory-category">Category</label>
-                  <select
-                    id="inventory-category"
-                    value={category}
-                    onChange={(event) =>
-                      setCategory(event.target.value as InventoryCategory)
-                    }
-                  >
-                    {categories.map((itemCategory) => (
-                      <option key={itemCategory} value={itemCategory}>
-                        {itemCategory}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="inventory-unit">Unit</label>
-                  <select
-                    id="inventory-unit"
-                    value={isCustomUnit ? "other" : unit}
-                    onChange={(event) =>
-                      setUnit(
-                        event.target.value === "other"
-                          ? ""
-                          : event.target.value,
-                      )
-                    }
-                    required
-                  >
-                    {unitOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                    <option value="other">Other unit</option>
-                  </select>
-                  {isCustomUnit && (
-                    <input
-                      type="text"
-                      value={unit}
-                      onChange={(event) => setUnit(event.target.value)}
-                      placeholder="Enter unit"
-                      maxLength={24}
-                      aria-label="Custom inventory unit"
-                      required
-                    />
-                  )}
-                  <span className="muted">
-                    Choose a common unit or enter a custom one.
-                  </span>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="inventory-reorder">
-                    Low Stock Alert Level
-                  </label>
-                  <input
-                    id="inventory-reorder"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={reorderLevel}
-                    onChange={(event) => setReorderLevel(event.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="inventory-initial-stock">
-                    Initial Stock Quantity
-                  </label>
-                  <input
-                    id="inventory-initial-stock"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={initialStockQuantity}
-                    onChange={(event) =>
-                      setInitialStockQuantity(event.target.value)
-                    }
-                    required
-                  />
-                  <span className="muted">
-                    A quantity above zero is recorded as an initial purchase.
-                  </span>
-                </div>
-
-                <div className="field">
-                  <label htmlFor="inventory-initial-cost">
-                    Initial Stock Unit Cost (Rs.)
-                  </label>
-                  <input
-                    id="inventory-initial-cost"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={initialStockCost}
-                    onChange={(event) => setInitialStockCost(event.target.value)}
-                    placeholder="Optional"
-                  />
-                </div>
-              </div>
-
-              <div className="form-actions">
-                <button
-                  type="submit"
-                  className="button button-primary"
-                  disabled={saving}
-                >
-                  {saving ? "Saving..." : "Save Item"}
-                </button>
-
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    setActiveForm(null);
-                    setError("");
-                  }}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
 
           {activeForm === "purchase" && (
             <form
@@ -880,23 +741,115 @@ export default function InventoryPage() {
             >
               <div className="form-grid">
                 <div className="field">
-                  <label htmlFor="purchase-item">Inventory Item</label>
+                  <label htmlFor="purchase-item">Supply</label>
                   <select
                     id="purchase-item"
                     value={selectedItemId}
-                    onChange={(event) => setSelectedItemId(event.target.value)}
+                    onChange={(event) => {
+                      setSelectedItemId(event.target.value);
+                      setError("");
+                    }}
                     required
                   >
-                    <option value="">Select an item</option>
-                    {activeItems.map((item) => (
+                    <option value="">Select a supply</option>
+                    {activeSupplies.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name} ({formatQuantity(item.current_quantity)}{" "}
                         {item.unit})
                       </option>
                     ))}
+                    <option value={NEW_ITEM_ID}>+ Add a new item</option>
                   </select>
                 </div>
 
+                {selectedItemId === NEW_ITEM_ID && (
+                  <>
+                    <div className="field">
+                      <label htmlFor="new-inventory-name">Item name</label>
+                      <input
+                        id="new-inventory-name"
+                        type="text"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        placeholder="e.g. Urea fertilizer or tractor"
+                        maxLength={100}
+                        required
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="new-inventory-category">Item type</label>
+                      <select
+                        id="new-inventory-category"
+                        value={category}
+                        onChange={(event) =>
+                          setCategory(event.target.value as InventoryCategory)
+                        }
+                      >
+                        {supplyCategories.map((itemCategory) => (
+                          <option key={itemCategory} value={itemCategory}>
+                            {itemCategory}
+                          </option>
+                        ))}
+                        <option value={ASSET_CATEGORY}>Asset</option>
+                      </select>
+                    </div>
+                    {category !== ASSET_CATEGORY && (
+                      <>
+                        <div className="field">
+                          <label htmlFor="new-inventory-unit">Unit</label>
+                          <select
+                            id="new-inventory-unit"
+                            value={isCustomUnit ? "other" : unit}
+                            onChange={(event) =>
+                              setUnit(
+                                event.target.value === "other"
+                                  ? ""
+                                  : event.target.value,
+                              )
+                            }
+                          >
+                            {unitOptions.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                            <option value="other">Other unit</option>
+                          </select>
+                          {isCustomUnit && (
+                            <input
+                              type="text"
+                              value={unit}
+                              onChange={(event) => setUnit(event.target.value)}
+                              placeholder="Enter unit"
+                              maxLength={24}
+                              aria-label="Custom inventory unit"
+                              required
+                            />
+                          )}
+                        </div>
+                        <div className="field">
+                          <label htmlFor="new-inventory-reorder">
+                            Low-stock alert level
+                          </label>
+                          <input
+                            id="new-inventory-reorder"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={reorderLevel}
+                            onChange={(event) =>
+                              setReorderLevel(event.target.value)
+                            }
+                          />
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {selectedItemId !== "" &&
+                  !(selectedItemId === NEW_ITEM_ID &&
+                    category === ASSET_CATEGORY) && (
                 <div className="field">
                   <label htmlFor="purchase-quantity">
                     Quantity Purchased
@@ -914,9 +867,15 @@ export default function InventoryPage() {
                     required
                   />
                 </div>
+                )}
 
                 <div className="field">
-                  <label htmlFor="purchase-cost">Unit Cost (Rs.)</label>
+                  <label htmlFor="purchase-cost">
+                    {selectedItemId === NEW_ITEM_ID &&
+                    category === ASSET_CATEGORY
+                      ? "Total Purchase Cost (Rs.)"
+                      : "Unit Cost (Rs.)"}
+                  </label>
                   <input
                     id="purchase-cost"
                     type="number"
@@ -924,7 +883,16 @@ export default function InventoryPage() {
                     step="0.01"
                     value={purchaseCost}
                     onChange={(event) => setPurchaseCost(event.target.value)}
-                    placeholder="Optional"
+                    placeholder={
+                      selectedItemId === NEW_ITEM_ID &&
+                      category === ASSET_CATEGORY
+                        ? "Required"
+                        : "Optional"
+                    }
+                    required={
+                      selectedItemId === NEW_ITEM_ID &&
+                      category === ASSET_CATEGORY
+                    }
                   />
                 </div>
 
@@ -940,7 +908,8 @@ export default function InventoryPage() {
                   />
                 </div>
 
-                <div className="field">
+                {!(selectedItemId === NEW_ITEM_ID &&
+                  category === ASSET_CATEGORY) && <div className="field">
                   <label htmlFor="purchase-notes">Notes</label>
                   <input
                     id="purchase-notes"
@@ -949,16 +918,23 @@ export default function InventoryPage() {
                     onChange={(event) => setPurchaseNotes(event.target.value)}
                     placeholder="Optional notes"
                   />
-                </div>
+                </div>}
               </div>
 
               <div className="form-actions">
                 <button
                   type="submit"
                   className="button button-primary"
-                  disabled={saving || activeItems.length === 0}
+                  disabled={saving}
                 >
-                  {saving ? "Saving..." : "Record Purchase"}
+                  {saving
+                    ? "Saving..."
+                    : selectedItemId === NEW_ITEM_ID &&
+                        category === ASSET_CATEGORY
+                      ? "Register Asset"
+                      : selectedItemId === NEW_ITEM_ID
+                        ? "Add Supply and Record Purchase"
+                        : "Record Purchase"}
                 </button>
 
                 <button
@@ -974,9 +950,11 @@ export default function InventoryPage() {
                 </button>
               </div>
 
-              {activeItems.length === 0 && (
+              {activeSupplies.length === 0 &&
+                selectedItemId !== NEW_ITEM_ID && (
                 <p className="empty-state">
-                  Add an inventory item before recording a purchase.
+                  Choose “Add a new item” to add your first supply or register
+                  an asset.
                 </p>
               )}
             </form>
@@ -1000,7 +978,7 @@ export default function InventoryPage() {
                     required
                   >
                     <option value="">Select an item</option>
-                    {activeItems.map((item) => (
+                    {activeSupplies.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name} ({formatQuantity(item.current_quantity)}{" "}
                         {item.unit})
@@ -1068,7 +1046,7 @@ export default function InventoryPage() {
                 <button
                   type="submit"
                   className="button button-primary"
-                  disabled={saving || activeItems.length === 0}
+                  disabled={saving || activeSupplies.length === 0}
                 >
                   {saving ? "Saving..." : "Record Usage"}
                 </button>
@@ -1086,7 +1064,7 @@ export default function InventoryPage() {
                 </button>
               </div>
 
-              {activeItems.length === 0 && (
+              {activeSupplies.length === 0 && (
                 <p className="empty-state">
                   Add an inventory item before recording usage.
                 </p>
@@ -1122,7 +1100,7 @@ export default function InventoryPage() {
               </h2>
             </div>
             <span className="tag">
-              {activeItems.length} item{activeItems.length === 1 ? "" : "s"}
+              {activeSupplies.length} supply{activeSupplies.length === 1 ? "" : "ies"}
             </span>
           </div>
 
@@ -1136,7 +1114,7 @@ export default function InventoryPage() {
             >
               Retry
             </button>
-          ) : activeItems.length === 0 ? (
+          ) : activeSupplies.length === 0 ? (
             <div className="empty-state">
               <h3>No inventory items yet</h3>
               <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
@@ -1145,7 +1123,7 @@ export default function InventoryPage() {
             </div>
           ) : (
             <div style={{ display: "grid", gap: 14 }}>
-              {activeItems.map((item) => {
+              {activeSupplies.map((item) => {
                 const isLowStock =
                   Number(item.current_quantity) <=
                   Number(item.reorder_level);

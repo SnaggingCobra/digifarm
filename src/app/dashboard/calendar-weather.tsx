@@ -147,7 +147,6 @@ export function CalendarWeather({
     <section className="calendar-weather" aria-labelledby="week-heading">
       <div className="calendar-weather-heading">
         <div>
-          <p className="eyebrow">Plan around the weather</p>
           <h2 id="week-heading">Your week</h2>
         </div>
         {weather && (
@@ -158,7 +157,7 @@ export function CalendarWeather({
       </div>
 
       <p className="calendar-location-privacy">
-        Your browser may ask for location access when this page loads. Coordinates go to Open-Meteo for the forecast and aren&apos;t saved to your farm profile.
+        We may need your location permission for whethers.
       </p>
 
       {error && (
