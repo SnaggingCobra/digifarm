@@ -1,49 +1,115 @@
 # DigiFarm
 
-DigiFarm is a farm management application built with Next.js, React, TypeScript, and Supabase. Farmers can manage their farm profile, crop records, farm expenses, harvest quantities, sales revenue, and a short farm-task notebook. Each farmer's private records are protected by Supabase Row Level Security.
+DigiFarm is a farm management website for keeping everyday farm records in one
+place. Farmers can track crops, expenses, harvests and sales, supplies, farm
+equipment, and upcoming tasks.
 
-## Requirements
+## What it can do
 
-- Node.js compatible with the installed Next.js 16 release
-- A Supabase project with the migrations in `supabase/migrations/` applied
+- Keep a farm profile and crop records, including planting and expected harvest
+  dates.
+- Record expenses and connect them to a crop when useful.
+- Track harvest quantities and sales. The inventory page shows unsold produce
+  based on harvests minus recorded sales.
+- Record supply purchases and usage, see current stock, and flag supplies at or
+  below a chosen reorder level.
+- Keep durable equipment such as tractors and tools in a separate farm-assets
+  list, with purchase date and cost.
+- Plan notebook tasks and view upcoming crop and task dates alongside a
+  seven-day weather forecast.
+- Review farm performance and download a JSON backup of farm records.
 
-## Local setup
+## Built with
 
-Install dependencies and create `.env.local` with the Supabase project URL and a public client key:
+- Next.js 16 and React 19
+- TypeScript
+- Supabase Auth and Postgres
+- Supabase Row Level Security (RLS) for user-owned farm records
+- Open-Meteo for weather forecasts
 
-```text
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
+## Run it locally
 
-`NEXT_PUBLIC_SUPABASE_ANON_KEY` is also supported for projects still using the legacy anon key. Never put a service-role or secret key in a `NEXT_PUBLIC_` variable.
+You will need Node.js, npm, and a Supabase project.
 
-The dashboard's seven-day forecast asks for browser location permission only after the farmer selects **Use my location**. Coordinates are sent to Open-Meteo for the forecast and are not saved to the farm profile. Local development uses Open-Meteo's free API for evaluation. For production, set the server-only `OPEN_METEO_API_KEY` to an Open-Meteo key with a commercial-use license. The API key must never use a `NEXT_PUBLIC_` prefix.
+1. Install the project dependencies:
 
-Then start the application:
+   ```bash
+   npm install
+   ```
+
+2. Create `.env.local` in the project root and add your Supabase project URL
+   and publishable key:
+
+   ```text
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   ```
+
+   Projects that still use the legacy anon key can set
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead. Do not put a Supabase service-role
+   or secret key in a `NEXT_PUBLIC_` variable.
+
+3. Apply the SQL migrations in `supabase/migrations/` to your Supabase
+   database, in filename order. Back up any database with real farm records
+   before applying schema changes. The asset-tracking migration adds fields
+   used by the Farm Assets section.
+
+4. In Supabase Auth settings, configure the site URL and redirect URLs to
+   include the address you use locally (usually `http://localhost:3000`).
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Weather setup
+
+The dashboard asks the browser for location access when the calendar loads.
+The browser may prompt the farmer to allow or deny it. Coordinates are used to
+request a forecast and are not saved to the farm profile.
+
+Local development uses the public Open-Meteo endpoint. For production, set
+`OPEN_METEO_API_KEY` on the server to an Open-Meteo key with the appropriate
+commercial-use license. Keep it server-side; never add a `NEXT_PUBLIC_` prefix.
+
+## Useful commands
 
 ```bash
-npm install
-npm run dev
+npm run dev       # Start the local development server
+npm run lint      # Run ESLint
+npx tsc --noEmit  # Check TypeScript types
+npm run build     # Create a production build
+npm start         # Run the production build locally
 ```
 
-## Database
-
-Apply every migration in `supabase/migrations/` to the linked Supabase project in timestamp order. Do not reset a project containing farmer data. The migrations create farmer profiles, crops, expenses, harvests, and sales with owner-scoped RLS policies. The latest migrations cascade deletes to related farm records and add a per-user farm-record reset action in Settings; the reset preserves the user's login and profile.
-
-Authentication email confirmation and password recovery require the Supabase Auth email settings and redirect URLs to include the local application origin.
-
-## Checks
-
-```bash
-npm run lint
-npm run build
-```
-
-The focused utility tests can be run with a Node.js version that supports TypeScript type stripping:
+The auth utility test can be run on a Node.js version that supports TypeScript
+type stripping:
 
 ```bash
 node --experimental-strip-types --test src/utils/supabase/auth.test.mjs
 ```
 
-Harvest quantities and sales revenue are managed on the Harvests page.
+## A few implementation details
+
+- Database access uses the signed-in Supabase session. RLS policies scope farm
+  data to its owner instead of relying only on the UI to hide other users'
+  records.
+- Supply stock is recorded as transactions. Database triggers apply those
+  purchases and usage to current stock and prevent usage from taking stock
+  below zero.
+- Harvested produce is shown separately from farm supplies. Available produce
+  is calculated from harvest quantities less linked sales, so it stays
+  connected to the harvest and sales records.
+- The farm-record reset requires typing `DELETE`. It clears crops, expenses,
+  harvests, sales, inventory, and notebook tasks while keeping the account and
+  farm profile.
+
+## AI usage
+
+AI tools were used as a development aid for selected coding, debugging, and
+documentation work. Suggestions were reviewed and checked with the project's
+lint, type-check, or build commands where applicable. DigiFarm does not use AI
+to make farming, financial, or crop-management decisions for its users.

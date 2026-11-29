@@ -503,7 +503,8 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="form-actions">
-                <button
+              
+                 <button
                   type="button"
                   className="button"
                   style={{ background: "rgba(182,70,46,0.08)", color: "var(--farm-error)" }}
@@ -524,6 +525,13 @@ export default function SettingsPage() {
                 >
                   Cancel
                 </button>
+                <button className="deletre this">
+                  <main>
+                    <h3> 
+                      <Hel></Hel>
+                      </h3>
+                  </main>
+                  </button>
               </div>
             </div>
           )}
