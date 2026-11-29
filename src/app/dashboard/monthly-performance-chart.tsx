@@ -9,18 +9,98 @@ type MonthlyPerformance = {
   profit: number;
 };
 
-function formatMoney(amount: number) {
-  return `Rs. ${new Intl.NumberFormat("en-NP", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)}`;
+type DashboardLocale = "en" | "ne";
+
+const chartCopy = {
+  en: {
+    financialTrends: "Financial trends",
+    monthlyPerformance: "Monthly Performance",
+    timeframe: "Timeframe",
+    lastSixMonths: "Last 6 months",
+    lastTwelveMonths: "Last 12 months",
+    revenue: "Revenue",
+    expenses: "Expenses",
+    netProfit: "Net ",
+    netLoss: "Net loss ",
+    chartLegend: "Chart legend",
+    monthNames: {
+      Jan: "Jan",
+      Feb: "Feb",
+      Mar: "Mar",
+      Apr: "Apr",
+      May: "May",
+      Jun: "Jun",
+      Jul: "Jul",
+      Aug: "Aug",
+      Sep: "Sep",
+      Oct: "Oct",
+      Nov: "Nov",
+      Dec: "Dec",
+    },
+  },
+  ne: {
+    financialTrends: "वित्तीय अवस्था",
+    monthlyPerformance: "मासिक विवरण",
+    timeframe: "अवधि",
+    lastSixMonths: "पछिल्ला ६ महिना",
+    lastTwelveMonths: "पछिल्ला १२ महिना",
+    revenue: "बिक्री आम्दानी",
+    expenses: "खर्च",
+    netProfit: "खुद नाफा ",
+    netLoss: "खुद घाटा ",
+    chartLegend: "चार्ट संकेत",
+    monthNames: {
+      Jan: "जनवरी",
+      Feb: "फेब्रुअरी",
+      Mar: "मार्च",
+      Apr: "अप्रिल",
+      May: "मे",
+      Jun: "जुन",
+      Jul: "जुलाई",
+      Aug: "अगस्ट",
+      Sep: "सेप्टेम्बर",
+      Oct: "अक्टोबर",
+      Nov: "नोभेम्बर",
+      Dec: "डिसेम्बर",
+    },
+  },
+} as const;
+
+function formatMoney(amount: number, locale: DashboardLocale) {
+  const isNepali = locale === "ne";
+  return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
+    isNepali ? "ne-NP" : "en-NP",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  ).format(amount)}`;
+}
+
+function formatMonthLabel(label: string, locale: DashboardLocale) {
+  if (locale === "en") return label;
+
+  const match = /^([A-Za-z]{3})(.*)$/.exec(label);
+  if (!match) return label;
+
+  const monthName =
+    chartCopy.ne.monthNames[match[1] as keyof typeof chartCopy.ne.monthNames];
+
+  if (!monthName) return label;
+
+  return `${monthName}${match[2].replace(/[0-9]/g, (digit) =>
+    String.fromCharCode(digit.charCodeAt(0) + 0x0966 - 0x30),
+  )}`;
 }
 
 export function MonthlyPerformanceChart({
   months,
+  locale = "en",
 }: {
   months: MonthlyPerformance[];
+  locale?: DashboardLocale;
 }) {
+  const copy = chartCopy[locale];
   const [timeframe, setTimeframe] = useState<6 | 12>(6);
   const visibleMonths = months.slice(-timeframe);
   const maximum = Math.max(
@@ -29,14 +109,14 @@ export function MonthlyPerformanceChart({
   );
 
   return (
-    <section className="dashboard-card monthly-performance">
+    <section className="dashboard-card monthly-performance" lang={locale}>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Financial trends</p>
-          <h2>Monthly Performance</h2>
+          <p className="eyebrow">{copy.financialTrends}</p>
+          <h2>{copy.monthlyPerformance}</h2>
         </div>
         <div className="field monthly-timeframe">
-          <label htmlFor="monthly-timeframe">Timeframe</label>
+          <label htmlFor="monthly-timeframe">{copy.timeframe}</label>
           <select
             id="monthly-timeframe"
             value={timeframe}
@@ -44,20 +124,20 @@ export function MonthlyPerformanceChart({
               setTimeframe(event.target.value === "12" ? 12 : 6)
             }
           >
-            <option value={6}>Last 6 months</option>
-            <option value={12}>Last 12 months</option>
+            <option value={6}>{copy.lastSixMonths}</option>
+            <option value={12}>{copy.lastTwelveMonths}</option>
           </select>
         </div>
       </div>
 
-      <div className="monthly-chart-legend" aria-label="Chart legend">
+      <div className="monthly-chart-legend" aria-label={copy.chartLegend}>
         <span>
           <i className="monthly-legend-swatch revenue" aria-hidden="true" />
-          Revenue
+          {copy.revenue}
         </span>
         <span>
           <i className="monthly-legend-swatch expenses" aria-hidden="true" />
-          Expenses
+          {copy.expenses}
         </span>
       </div>
 
@@ -80,17 +160,17 @@ export function MonthlyPerformanceChart({
                 }}
               />
             </div>
-            <strong>{month.label}</strong>
+            <strong>{formatMonthLabel(month.label, locale)}</strong>
             <p>
-              Revenue: {formatMoney(month.revenue)}
+              {copy.revenue}: {formatMoney(month.revenue, locale)}
               <br />
-              Expenses: {formatMoney(month.expenses)}
+              {copy.expenses}: {formatMoney(month.expenses, locale)}
             </p>
             <span
               className={`monthly-profit${month.profit < 0 ? " is-loss" : ""}`}
             >
-              {month.profit >= 0 ? "Net " : "Net loss "}
-              {formatMoney(Math.abs(month.profit))}
+              {month.profit >= 0 ? copy.netProfit : copy.netLoss}
+              {formatMoney(Math.abs(month.profit), locale)}
             </span>
           </article>
         ))}
