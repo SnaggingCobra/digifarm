@@ -24,7 +24,178 @@ const defaultForm: ProfileForm = {
   land_unit: "ropani",
 };
 
+const settingsCopy = {
+  en: {
+    backToDashboard: "← Back to dashboard",
+    farmInformation: "Farm information",
+    title: "Settings",
+    fullName: "Full name",
+    phone: "Phone",
+    optional: "optional",
+    farmName: "Farm name",
+    farmLocation: "Farm location",
+    farmSize: "Farm size",
+    landUnit: "Land unit",
+    loadingFarmDetails: "Loading farm details...",
+    savingChanges: "Saving changes...",
+    saveChanges: "Save changes",
+    exportTitle: "Export your farm data",
+    exportDescription:
+      "Download a JSON backup of your profile, notebook tasks, crops, expenses, harvests, sales, and inventory records.",
+    preparingBackup: "Preparing backup...",
+    downloadFarmData: "Download farm data",
+    dangerZone: "Danger zone",
+    resetTitle: "Reset farm records",
+    resetDescription:
+      "Permanently remove your crops, expenses, harvests, sales, inventory items and history, and notebook tasks. Your login and farm profile will remain. This cannot be undone.",
+    deleteAllRecords: "Delete all farm records and notebook tasks",
+    confirmReset:
+      "To confirm, type DELETE. This includes inventory and notebook tasks; your login and farm profile are excluded.",
+    confirmation: "Confirmation",
+    deletingRecords: "Deleting records...",
+    confirmPermanentDeletion: "Confirm permanent deletion",
+    cancel: "Cancel",
+    errors: {
+      sessionInactive: "Your session is no longer active. Please sign in again.",
+      profileLoad: "We couldn't load your farm details right now.",
+      sessionExpired: "Your session has expired. Please sign in again.",
+      fullNameRequired: "Full name is required.",
+      fullNameTooLong: "Full name must be 100 characters or fewer.",
+      phoneTooLong: "Phone must be 40 characters or fewer.",
+      farmNameTooLong: "Farm name must be 100 characters or fewer.",
+      farmLocationTooLong: "Farm location must be 160 characters or fewer.",
+      invalidFarmSize: "Enter a farm size that is zero or greater.",
+      invalidLandUnit: "Choose a valid land unit.",
+      saveFailed: "We couldn't save your details. Please try again.",
+      saveSuccess: "Your farm details saved successfully.",
+      signInAgain: "Please sign in again.",
+      exportSuccess: "Your farm data backup has been downloaded.",
+      exportFailed: "We couldn't export your farm data.",
+      resetSuccess:
+        "Your crops, expenses, harvests, sales, inventory, and notebook tasks were deleted. Your login and farm profile are unchanged.",
+      unknownResetError: "Unknown reset error.",
+      resetFailedWhileDeleting:
+        "We couldn't finish resetting your farm records while deleting",
+      partialResetWarning:
+        "Earlier record types may already have been deleted; refresh the page before retrying.",
+      code: "Code",
+      details: "Details",
+      hint: "Hint",
+    },
+    resetPhases: {
+      session: "your session",
+      sales: "sales",
+      inventoryUsage: "inventory usage transactions",
+      negativeAdjustments: "negative inventory adjustments",
+      inventoryPurchases: "inventory purchase transactions",
+      positiveAdjustments: "positive inventory adjustments",
+      inventoryItems: "inventory items",
+      harvests: "harvests",
+      expenses: "expenses",
+      crops: "crops",
+      notebook: "notebook tasks",
+    },
+    landUnits: {
+      ropani: "Ropani",
+      aana: "Aana",
+      bigha: "Bigha",
+      kattha: "Kattha",
+      dhur: "Dhur",
+      hectare: "Hectare",
+      acre: "Acre",
+    },
+  },
+  ne: {
+    backToDashboard: "← ड्यासबोर्डमा फर्कनुहोस्",
+    farmInformation: "खेतबारीको विवरण",
+    title: "सेटिङहरू",
+    fullName: "पूरा नाम",
+    phone: "फोन नम्बर",
+    optional: "ऐच्छिक",
+    farmName: "खेतको नाम",
+    farmLocation: "खेतको स्थान",
+    farmSize: "खेतको क्षेत्रफल",
+    landUnit: "क्षेत्रफलको एकाइ",
+    loadingFarmDetails: "खेतबारीको विवरण लोड हुँदैछ...",
+    savingChanges: "परिवर्तनहरू सुरक्षित हुँदैछन्...",
+    saveChanges: "परिवर्तनहरू सुरक्षित गर्नुहोस्",
+    exportTitle: "खेतबारीको तथ्याङ्क निर्यात गर्नुहोस्",
+    exportDescription:
+      "आफ्नो प्रोफाइल, नोटबुकका काम, बाली, खर्च, भित्र्याइ, बिक्री र मौज्दातको JSON ब्याकअप डाउनलोड गर्नुहोस्।",
+    preparingBackup: "ब्याकअप तयार हुँदैछ...",
+    downloadFarmData: "खेतबारीको तथ्याङ्क डाउनलोड गर्नुहोस्",
+    dangerZone: "सावधानी क्षेत्र",
+    resetTitle: "खेतबारीका अभिलेख मेटाउनुहोस्",
+    resetDescription:
+      "तपाईंका बाली, खर्च, भित्र्याइ, बिक्री, मौज्दातका सामग्री र इतिहास, तथा नोटबुकका काम स्थायी रूपमा मेटिनेछन्। लगइन र खेतबारीको प्रोफाइल भने सुरक्षित रहनेछन्। यो कार्य फिर्ता गर्न सकिँदैन।",
+    deleteAllRecords:
+      "खेतबारीका सबै अभिलेख र नोटबुकका काम मेटाउनुहोस्",
+    confirmReset:
+      "पुष्टि गर्न DELETE टाइप गर्नुहोस्। यसमा मौज्दात र नोटबुकका काम पनि पर्छन्; लगइन र खेतबारीको प्रोफाइल मेटिँदैन।",
+    confirmation: "पुष्टि",
+    deletingRecords: "अभिलेखहरू मेटिँदैछन्...",
+    confirmPermanentDeletion: "स्थायी रूपमा मेटाउन पुष्टि गर्नुहोस्",
+    cancel: "रद्द गर्नुहोस्",
+    errors: {
+      sessionInactive: "तपाईंको सत्र सक्रिय छैन। कृपया फेरि साइन इन गर्नुहोस्।",
+      profileLoad: "अहिले खेतबारीको विवरण लोड गर्न सकिएन।",
+      sessionExpired: "तपाईंको सत्र समाप्त भयो। कृपया फेरि साइन इन गर्नुहोस्।",
+      fullNameRequired: "पूरा नाम अनिवार्य छ।",
+      fullNameTooLong: "पूरा नाम १०० अक्षर वा सोभन्दा कम हुनुपर्छ।",
+      phoneTooLong: "फोन नम्बर ४० अक्षर वा सोभन्दा कम हुनुपर्छ।",
+      farmNameTooLong: "खेतको नाम १०० अक्षर वा सोभन्दा कम हुनुपर्छ।",
+      farmLocationTooLong: "खेतको स्थान १६० अक्षर वा सोभन्दा कम हुनुपर्छ।",
+      invalidFarmSize: "खेतको क्षेत्रफल शून्य वा सोभन्दा बढी लेख्नुहोस्।",
+      invalidLandUnit: "क्षेत्रफलको सही एकाइ छान्नुहोस्।",
+      saveFailed: "विवरण सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+      saveSuccess: "खेतबारीको विवरण सुरक्षित भयो।",
+      signInAgain: "कृपया फेरि साइन इन गर्नुहोस्।",
+      exportSuccess: "खेतबारीको ब्याकअप डाउनलोड भयो।",
+      exportFailed: "खेतबारीको तथ्याङ्क निर्यात गर्न सकिएन।",
+      resetSuccess:
+        "तपाईंका बाली, खर्च, भित्र्याइ, बिक्री, मौज्दात र नोटबुकका काम मेटाइए। लगइन र खेतबारीको प्रोफाइल भने परिवर्तन भएन।",
+      unknownResetError: "अज्ञात त्रुटि।",
+      resetFailedWhileDeleting: "अभिलेख मेटाउँदा खेतबारीका अभिलेख रिसेट पूरा गर्न सकिएन:",
+      partialResetWarning:
+        "अघिल्ला प्रकारका अभिलेख मेटिइसकेका हुन सक्छन्; फेरि प्रयास गर्नुअघि पृष्ठ रिफ्रेस गर्नुहोस्।",
+      code: "कोड",
+      details: "विवरण",
+      hint: "सुझाव",
+    },
+    resetPhases: {
+      session: "तपाईंको सत्र",
+      sales: "बिक्रीका अभिलेख",
+      inventoryUsage: "मौज्दात प्रयोगका कारोबार",
+      negativeAdjustments: "मौज्दातका घटाउने समायोजन",
+      inventoryPurchases: "मौज्दात खरिदका कारोबार",
+      positiveAdjustments: "मौज्दातका बढाउने समायोजन",
+      inventoryItems: "मौज्दातका सामग्री",
+      harvests: "भित्र्याइका अभिलेख",
+      expenses: "खर्चका अभिलेख",
+      crops: "बालीका अभिलेख",
+      notebook: "नोटबुकका काम",
+    },
+    landUnits: {
+      ropani: "रोपनी",
+      aana: "आना",
+      bigha: "बिघा",
+      kattha: "कठ्ठा",
+      dhur: "धुर",
+      hectare: "हेक्टर",
+      acre: "एकर",
+    },
+  },
+} as const;
+
+type SettingsLocale = keyof typeof settingsCopy;
+
+function getSettingsLocale(): SettingsLocale {
+  return "en";
+}
+
 export default function SettingsPage() {
+  const locale = getSettingsLocale();
+  const text = settingsCopy[locale];
   const supabase = useMemo(() => createClient(), []);
   const [form, setForm] = useState<ProfileForm>(defaultForm);
   const [loading, setLoading] = useState(true);
@@ -45,7 +216,7 @@ export default function SettingsPage() {
       if (authError) throw authError;
       const userId = authData.user?.id;
       if (!userId) {
-        setError("Your session is no longer active. Please sign in again.");
+        setError(text.errors.sessionInactive);
         return;
       }
 
@@ -67,11 +238,11 @@ export default function SettingsPage() {
       });
     } catch (loadError) {
       console.error("Failed to load profile", loadError);
-      setError("We couldn't load your farm details right now.");
+      setError(text.errors.profileLoad);
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, [supabase, text]);
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -96,21 +267,21 @@ export default function SettingsPage() {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       const userId = authData.user?.id;
-      if (!userId) throw new Error("Your session has expired. Please sign in again.");
+      if (!userId) throw new Error(text.errors.sessionExpired);
 
       const nextForm = { ...form, full_name: form.full_name.trim(), farm_name: form.farm_name.trim(), farm_location: form.farm_location.trim() };
-      if (!nextForm.full_name) throw new Error("Full name is required.");
-      if (nextForm.full_name.length > 100) throw new Error("Full name must be 100 characters or fewer.");
-      if (nextForm.phone.trim().length > 40) throw new Error("Phone must be 40 characters or fewer.");
-      if (nextForm.farm_name.length > 100) throw new Error("Farm name must be 100 characters or fewer.");
-      if (nextForm.farm_location.length > 160) throw new Error("Farm location must be 160 characters or fewer.");
+      if (!nextForm.full_name) throw new Error(text.errors.fullNameRequired);
+      if (nextForm.full_name.length > 100) throw new Error(text.errors.fullNameTooLong);
+      if (nextForm.phone.trim().length > 40) throw new Error(text.errors.phoneTooLong);
+      if (nextForm.farm_name.length > 100) throw new Error(text.errors.farmNameTooLong);
+      if (nextForm.farm_location.length > 160) throw new Error(text.errors.farmLocationTooLong);
 
       const farmSize = nextForm.farm_size ? Number(nextForm.farm_size) : null;
       if (farmSize !== null && (!Number.isFinite(farmSize) || farmSize < 0)) {
-        throw new Error("Enter a farm size that is zero or greater.");
+        throw new Error(text.errors.invalidFarmSize);
       }
       if (!landUnits.some((unit) => unit === nextForm.land_unit)) {
-        throw new Error("Choose a valid land unit.");
+        throw new Error(text.errors.invalidLandUnit);
       }
 
       const payload = {
@@ -126,10 +297,10 @@ export default function SettingsPage() {
 
       const { error: profileError } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
       if (profileError) throw profileError;
-      setSuccess("Your farm details saved successfully.");
+      setSuccess(text.errors.saveSuccess);
     } catch (submitError) {
       console.error("Failed to save profile", submitError);
-      setError(submitError instanceof Error ? submitError.message : "We couldn't save your details. Please try again.");
+      setError(submitError instanceof Error ? submitError.message : text.errors.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -145,7 +316,7 @@ export default function SettingsPage() {
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
-      if (!authData.user) throw new Error("Please sign in again.");
+      if (!authData.user) throw new Error(text.errors.signInAgain);
 
       const userId = authData.user.id;
       const tables = [
@@ -212,13 +383,13 @@ export default function SettingsPage() {
       downloadLink.download = `digifarm-backup-${new Date().toISOString().slice(0, 10)}.json`;
       downloadLink.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setSuccess("Your farm data backup has been downloaded.");
+      setSuccess(text.errors.exportSuccess);
     } catch (exportError) {
       console.error("Failed to export farm data", exportError);
       setError(
         exportError instanceof Error
-          ? `We couldn't export your farm data. ${exportError.message}`
-          : "We couldn't export your farm data. Please try again.",
+          ? `${text.errors.exportFailed} ${exportError.message}`
+          : `${text.errors.exportFailed} ${text.errors.signInAgain}`,
       );
     } finally {
       setExporting(false);
@@ -232,21 +403,21 @@ export default function SettingsPage() {
     setSuccess("");
     setResettingRecords(true);
 
-    let deletingRecords = "your session";
+    let deletingRecords: string = text.resetPhases.session;
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       const userId = authData.user?.id;
-      if (!userId) throw new Error("Please sign in again.");
+      if (!userId) throw new Error(text.errors.signInAgain);
 
-      deletingRecords = "sales";
+      deletingRecords = text.resetPhases.sales;
       const { error: salesError } = await supabase
         .from("sales")
         .delete()
         .eq("user_id", userId);
       if (salesError) throw salesError;
 
-      deletingRecords = "inventory usage transactions";
+      deletingRecords = text.resetPhases.inventoryUsage;
       const { error: inventoryUsageError } = await supabase
         .from("inventory_transactions")
         .delete()
@@ -254,7 +425,7 @@ export default function SettingsPage() {
         .eq("transaction_type", "usage");
       if (inventoryUsageError) throw inventoryUsageError;
 
-      deletingRecords = "negative inventory adjustments";
+      deletingRecords = text.resetPhases.negativeAdjustments;
       const { error: negativeAdjustmentsError } = await supabase
         .from("inventory_transactions")
         .delete()
@@ -263,7 +434,7 @@ export default function SettingsPage() {
         .lt("quantity", 0);
       if (negativeAdjustmentsError) throw negativeAdjustmentsError;
 
-      deletingRecords = "inventory purchase transactions";
+      deletingRecords = text.resetPhases.inventoryPurchases;
       const { error: inventoryPurchasesError } = await supabase
         .from("inventory_transactions")
         .delete()
@@ -271,7 +442,7 @@ export default function SettingsPage() {
         .eq("transaction_type", "purchase");
       if (inventoryPurchasesError) throw inventoryPurchasesError;
 
-      deletingRecords = "positive inventory adjustments";
+      deletingRecords = text.resetPhases.positiveAdjustments;
       const { error: positiveAdjustmentsError } = await supabase
         .from("inventory_transactions")
         .delete()
@@ -280,35 +451,35 @@ export default function SettingsPage() {
         .gt("quantity", 0);
       if (positiveAdjustmentsError) throw positiveAdjustmentsError;
 
-      deletingRecords = "inventory items";
+      deletingRecords = text.resetPhases.inventoryItems;
       const { error: inventoryItemsError } = await supabase
         .from("inventory_items")
         .delete()
         .eq("user_id", userId);
       if (inventoryItemsError) throw inventoryItemsError;
 
-      deletingRecords = "harvests";
+      deletingRecords = text.resetPhases.harvests;
       const { error: harvestsError } = await supabase
         .from("harvests")
         .delete()
         .eq("user_id", userId);
       if (harvestsError) throw harvestsError;
 
-      deletingRecords = "expenses";
+      deletingRecords = text.resetPhases.expenses;
       const { error: expensesError } = await supabase
         .from("expenses")
         .delete()
         .eq("user_id", userId);
       if (expensesError) throw expensesError;
 
-      deletingRecords = "crops";
+      deletingRecords = text.resetPhases.crops;
       const { error: cropsError } = await supabase
         .from("crops")
         .delete()
         .eq("user_id", userId);
       if (cropsError) throw cropsError;
 
-      deletingRecords = "notebook tasks";
+      deletingRecords = text.resetPhases.notebook;
       const { error: notebookError } = await supabase.auth.updateUser({
         data: {
           ...(authData.user.user_metadata ?? {}),
@@ -318,7 +489,7 @@ export default function SettingsPage() {
       if (notebookError) throw notebookError;
 
       setSuccess(
-        "Your crops, expenses, harvests, sales, inventory, and notebook tasks were deleted. Your login and farm profile are unchanged.",
+        text.errors.resetSuccess,
       );
       setShowResetConfirmation(false);
       setResetConfirmationText("");
@@ -339,7 +510,7 @@ export default function SettingsPage() {
             ? resetError.message
             : typeof resetError === "string"
               ? resetError
-              : "Unknown reset error.";
+              : text.errors.unknownResetError;
       const errorCode =
         typeof databaseError?.code === "string" ? databaseError.code : undefined;
       const errorDetails =
@@ -357,11 +528,11 @@ export default function SettingsPage() {
 
       setError(
         [
-          `We couldn't finish resetting your farm records while deleting ${deletingRecords}. ${errorMessage}`,
-          "Earlier record types may already have been deleted; refresh the page before retrying.",
-          errorCode ? `Code: ${errorCode}.` : "",
-          errorDetails ? `Details: ${errorDetails}` : "",
-          errorHint ? `Hint: ${errorHint}` : "",
+          `${text.errors.resetFailedWhileDeleting} ${deletingRecords}. ${errorMessage}`,
+          text.errors.partialResetWarning,
+          errorCode ? `${text.errors.code}: ${errorCode}.` : "",
+          errorDetails ? `${text.errors.details}: ${errorDetails}` : "",
+          errorHint ? `${text.errors.hint}: ${errorHint}` : "",
         ]
           .filter(Boolean)
           .join(" "),
@@ -376,11 +547,11 @@ export default function SettingsPage() {
       <DashboardNavigation activePath="/dashboard/settings" />
 
       <main className="page-width dashboard-main">
-        <Link href="/dashboard" className="text-link text-sm">← Back to dashboard</Link>
+        <Link href="/dashboard" className="text-link text-sm">{text.backToDashboard}</Link>
         <div className="dashboard-header" style={{ marginTop: 18 }}>
           <div>
-            <p className="eyebrow" style={{ marginBottom: 8 }}>Farm information</p>
-            <h1 style={{ fontSize: "clamp(2.2rem, 4vw, 3rem)", color: "var(--farm-green-deep)" }}>Settings</h1>
+            <p className="eyebrow" style={{ marginBottom: 8 }}>{text.farmInformation}</p>
+            <h1 style={{ fontSize: "clamp(2.2rem, 4vw, 3rem)", color: "var(--farm-green-deep)" }}>{text.title}</h1>
           </div>
         </div>
 
@@ -390,36 +561,36 @@ export default function SettingsPage() {
         <section className="dashboard-card" style={{ marginTop: 20, maxWidth: 760 }}>
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="field">
-              <label htmlFor="full_name">Full name</label>
+              <label htmlFor="full_name">{text.fullName}</label>
               <input id="full_name" value={form.full_name} onChange={(event) => updateField("full_name", event.target.value)} maxLength={100} required />
             </div>
 
             <div className="field">
-              <label htmlFor="phone">Phone <span className="muted">(optional)</span></label>
+              <label htmlFor="phone">{text.phone} <span className="muted">({text.optional})</span></label>
               <input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} maxLength={40} />
             </div>
 
             <div className="field">
-              <label htmlFor="farm_name">Farm name</label>
+              <label htmlFor="farm_name">{text.farmName}</label>
               <input id="farm_name" value={form.farm_name} onChange={(event) => updateField("farm_name", event.target.value)} maxLength={100} />
             </div>
 
             <div className="field">
-              <label htmlFor="farm_location">Farm location</label>
+              <label htmlFor="farm_location">{text.farmLocation}</label>
               <input id="farm_location" value={form.farm_location} onChange={(event) => updateField("farm_location", event.target.value)} maxLength={160} />
             </div>
 
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="farm_size">Farm size</label>
+                <label htmlFor="farm_size">{text.farmSize}</label>
                 <input id="farm_size" type="number" min="0" step="any" value={form.farm_size} onChange={(event) => updateField("farm_size", event.target.value)} />
               </div>
 
               <div className="field">
-                <label htmlFor="land_unit">Land unit</label>
+                <label htmlFor="land_unit">{text.landUnit}</label>
                 <select id="land_unit" value={form.land_unit} onChange={(event) => updateField("land_unit", event.target.value)}>
                   {landUnits.map((unit) => (
-                    <option key={unit} value={unit}>{unit[0].toUpperCase() + unit.slice(1)}</option>
+                    <option key={unit} value={unit}>{text.landUnits[unit]}</option>
                   ))}
                 </select>
               </div>
@@ -427,10 +598,10 @@ export default function SettingsPage() {
 
             <button type="submit" className="button button-primary">
               {loading
-                ? "Loading farm details..."
+                ? text.loadingFarmDetails
                 : saving
-                  ? "Saving changes..."
-                  : "Save changes"}
+                  ? text.savingChanges
+                  : text.saveChanges}
             </button>
           </form>
         </section>
@@ -441,11 +612,10 @@ export default function SettingsPage() {
           style={{ marginTop: 20, maxWidth: 760 }}
         >
           <h2 id="farm-data-export" style={{ fontSize: "1.5rem" }}>
-            Export your farm data
+            {text.exportTitle}
           </h2>
           <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>
-            Download a JSON backup of your profile, notebook tasks, crops,
-            expenses, harvests, sales, and inventory records.
+            {text.exportDescription}
           </p>
           <button
             type="button"
@@ -454,7 +624,7 @@ export default function SettingsPage() {
             onClick={() => void handleExportFarmData()}
             disabled={exporting || saving || resettingRecords}
           >
-            {exporting ? "Preparing backup..." : "Download farm data"}
+            {exporting ? text.preparingBackup : text.downloadFarmData}
           </button>
         </section>
 
@@ -463,17 +633,15 @@ export default function SettingsPage() {
           aria-labelledby="reset-farm-records"
           style={{ marginTop: 20, maxWidth: 760 }}
         >
-          <p className="eyebrow">Danger zone</p>
+          <p className="eyebrow">{text.dangerZone}</p>
           <h2
             id="reset-farm-records"
             style={{ color: "var(--farm-error)", fontSize: "1.5rem" }}
           >
-            Reset farm records
+            {text.resetTitle}
           </h2>
           <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>
-            Permanently remove your crops, expenses, harvests, sales, inventory
-            items and history, and notebook tasks. Your login and farm profile
-            will remain. This cannot be undone.
+            {text.resetDescription}
           </p>
           {!showResetConfirmation ? (
             <button
@@ -483,17 +651,15 @@ export default function SettingsPage() {
               onClick={() => setShowResetConfirmation(true)}
               disabled={resettingRecords || saving || exporting}
             >
-              Delete all farm records and notebook tasks
+              {text.deleteAllRecords}
             </button>
           ) : (
             <div className="danger-confirmation" style={{ marginTop: 16 }}>
               <p id="reset-confirmation-description">
-                To confirm, type <strong>DELETE</strong>. This includes
-                inventory and notebook tasks; your login and farm profile are
-                excluded.
+                {text.confirmReset}
               </p>
               <div className="field">
-                <label htmlFor="reset-confirmation">Confirmation</label>
+                <label htmlFor="reset-confirmation">{text.confirmation}</label>
                 <input
                   id="reset-confirmation"
                   value={resetConfirmationText}
@@ -512,7 +678,7 @@ export default function SettingsPage() {
                   disabled={resettingRecords || resetConfirmationText !== "DELETE"}
                   aria-describedby="reset-confirmation-description"
                 >
-                  {resettingRecords ? "Deleting records..." : "Confirm permanent deletion"}
+                  {resettingRecords ? text.deletingRecords : text.confirmPermanentDeletion}
                 </button>
                 <button
                   type="button"
@@ -523,7 +689,7 @@ export default function SettingsPage() {
                   }}
                   disabled={resettingRecords}
                 >
-                  Cancel
+                  {text.cancel}
     </button>
               </div>
             </div>

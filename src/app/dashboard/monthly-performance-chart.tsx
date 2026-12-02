@@ -9,7 +9,7 @@ type MonthlyPerformance = {
   profit: number;
 };
 
-type DashboardLocale = "en" | "ne";
+type DashboardLocale = "en" | "ne" | "bilingual";
 
 const chartCopy = {
   en: {
@@ -64,16 +64,50 @@ const chartCopy = {
       Dec: "डिसेम्बर",
     },
   },
+  bilingual: {
+    financialTrends: "Financial trends / वित्तीय अवस्था",
+    monthlyPerformance: "Monthly Performance / मासिक विवरण",
+    timeframe: "Timeframe / अवधि",
+    lastSixMonths: "Last 6 months / पछिल्ला ६ महिना",
+    lastTwelveMonths: "Last 12 months / पछिल्ला १२ महिना",
+    revenue: "Revenue / बिक्री आम्दानी",
+    expenses: "Expenses / खर्च",
+    netProfit: "Net profit / खुद नाफा ",
+    netLoss: "Net loss / खुद घाटा ",
+    chartLegend: "Chart legend / चार्ट संकेत",
+    monthNames: {
+      Jan: "Jan / जनवरी",
+      Feb: "Feb / फेब्रुअरी",
+      Mar: "Mar / मार्च",
+      Apr: "Apr / अप्रिल",
+      May: "May / मे",
+      Jun: "Jun / जुन",
+      Jul: "Jul / जुलाई",
+      Aug: "Aug / अगस्ट",
+      Sep: "Sep / सेप्टेम्बर",
+      Oct: "Oct / अक्टोबर",
+      Nov: "Nov / नोभेम्बर",
+      Dec: "Dec / डिसेम्बर",
+    },
+  },
 } as const;
 
 function formatMoney(amount: number, locale: DashboardLocale) {
   const isNepali = locale === "ne";
-  return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
-    isNepali ? "ne-NP" : "en-NP",
-    {
+  if (locale === "bilingual") {
+    const english = `Rs. ${new Intl.NumberFormat("en-NP", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    },
+    }).format(amount)}`;
+    const nepali = `रु. ${new Intl.NumberFormat("ne-NP", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)}`;
+    return `${english} (${nepali})`;
+  }
+  return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
+    isNepali ? "ne-NP" : "en-NP",
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
   ).format(amount)}`;
 }
 
@@ -84,9 +118,15 @@ function formatMonthLabel(label: string, locale: DashboardLocale) {
   if (!match) return label;
 
   const monthName =
-    chartCopy.ne.monthNames[match[1] as keyof typeof chartCopy.ne.monthNames];
+    locale === "bilingual"
+      ? chartCopy.bilingual.monthNames[match[1] as keyof typeof chartCopy.bilingual.monthNames]
+      : chartCopy.ne.monthNames[match[1] as keyof typeof chartCopy.ne.monthNames];
 
   if (!monthName) return label;
+
+  if (locale === "bilingual") {
+    return `${monthName}${match[2]}`;
+  }
 
   return `${monthName}${match[2].replace(/[0-9]/g, (digit) =>
     String.fromCharCode(digit.charCodeAt(0) + 0x0966 - 0x30),

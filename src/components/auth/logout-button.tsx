@@ -6,7 +6,7 @@ import { createClient } from "@/utils/supabase/client";
 import { authErrorMessage } from "@/utils/supabase/auth";
 import { Icon } from "../icon";
 
-export function LogoutButton() {
+export function LogoutButton({ locale = "en" }: { locale?: "en" | "ne" | "bilingual" } = {}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -25,5 +25,5 @@ export function LogoutButton() {
       setLoading(false);
     }
   }
-  return <div><button className="button button-secondary button-small" type="button" onClick={logout} disabled={loading}><Icon name="logout" />{loading ? "Signing out..." : "Sign out"}</button>{error && <p className="form-message error max-w-xs" role="alert">{error}</p>}</div>;
+  return <div><button className="button button-secondary button-small" type="button" onClick={logout} disabled={loading}><Icon name="logout" />{loading ? (locale === "bilingual" ? "Signing out... / साइन आउट हुँदैछ..." : locale === "ne" ? "साइन आउट हुँदैछ..." : "Signing out...") : (locale === "bilingual" ? "Sign out / साइन आउट" : locale === "ne" ? "साइन आउट" : "Sign out")}</button>{error && <p className="form-message error max-w-xs" role="alert">{error}</p>}</div>;
 }

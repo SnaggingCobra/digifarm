@@ -9,16 +9,25 @@ import {
 } from "@/utils/supabase/server";
 
 function formatMoney(amount: number) {
-  return `Rs. ${new Intl.NumberFormat("en-NP", {
+  const english = `Rs. ${new Intl.NumberFormat("en-NP", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount)}`;
+  const nepali = `रु. ${new Intl.NumberFormat("ne-NP", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)}`;
+  return `${english} (${nepali})`;
 }
 
 function formatQuantity(amount: number) {
-  return new Intl.NumberFormat("en-NP", {
+  const english = new Intl.NumberFormat("en-NP", {
     maximumFractionDigits: 2,
   }).format(amount);
+  const nepali = new Intl.NumberFormat("ne-NP", {
+    maximumFractionDigits: 2,
+  }).format(amount);
+  return `${english} (${nepali})`;
 }
 
 export default async function AnalyticsPage() {
@@ -28,11 +37,11 @@ export default async function AnalyticsPage() {
     if (error) {
       return (
         <main className="page-width dashboard-main">
-          <Brand />
-          <h1>Analytics temporarily unavailable</h1>
+          <Brand tagline="Grow with certainty / आत्मविश्वासका साथ बढाउनुहोस्" ariaLabel="DigiFarm home" />
+          <h1>Analytics temporarily unavailable / विश्लेषण अस्थायी रूपमा उपलब्ध छैन</h1>
           <p className="form-message error">{error}</p>
           <Link href="/login" className="button button-primary">
-            Return to sign in
+            Return to sign in / साइन इनमा फर्कनुहोस्
           </Link>
         </main>
       );
@@ -110,7 +119,6 @@ export default async function AnalyticsPage() {
     (total, expense) => total + Number(expense.amount),
     0,
   );
-
   const expensesByCategory = Array.from(
     expenseRecords.reduce((totals, expense) => {
       totals.set(
@@ -275,40 +283,39 @@ export default async function AnalyticsPage() {
   const netProfit = totalRevenue - totalExpenses;
 
   return (
-    <div className="page-shell">
-      <DashboardNavigation activePath="/dashboard/analytics" />
+    <div className="page-shell" lang="en">
+      <DashboardNavigation activePath="/dashboard/analytics" locale="bilingual" />
 
       <main className="page-width dashboard-main">
         <div className="dashboard-welcome">
           <div>
-            <p className="eyebrow">Farm performance</p>
-            <h1 className="dashboard-header">Farm Analytics</h1>
-            <p>Understand your farm&apos;s financial performance.</p>
+            <p className="eyebrow">Farm performance / खेतको प्रदर्शन</p>
+            <h1 className="dashboard-header">Farm Analytics / खेत विश्लेषण</h1>
+            <p>Understand your farm&apos;s financial performance. / आफ्नो खेतको वित्तीय प्रदर्शन बुझ्नुहोस्।</p>
           </div>
         </div>
 
         {dataError && (
           <p className="form-message error" role="alert">
-            Some analytics data could not be loaded. Please check your
-            database permissions and try again.
+            Some analytics data could not be loaded. Please check your database permissions and try again. / केही विश्लेषण डेटा लोड हुन सकेन। कृपया डेटाबेस अनुमति जाँच गरी फेरि प्रयास गर्नुहोस्।
           </p>
         )}
 
         <section className="dashboard-stats" style={{ marginTop: 24 }}>
           <article className="stat-card">
-            <span className="eyebrow">Total Revenue</span>
+            <span className="eyebrow">Total Revenue / कुल आम्दानी</span>
             <strong>{formatMoney(totalRevenue)}</strong>
-            <span>All recorded sales</span>
+            <span>All recorded sales / सबै अभिलेखित बिक्री</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Total Expenses</span>
+            <span className="eyebrow">Total Expenses / कुल खर्च</span>
             <strong>{formatMoney(totalExpenses)}</strong>
-            <span>All recorded expenses</span>
+            <span>All recorded expenses / सबै अभिलेखित खर्च</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Net Profit / Loss</span>
+            <span className="eyebrow">Net Profit / Loss / खुद नाफा / घाटा</span>
             <strong
               style={{
                 color: netProfit >= 0 ? "#287A45" : "#B42318",
@@ -316,29 +323,29 @@ export default async function AnalyticsPage() {
             >
               {formatMoney(netProfit)}
             </strong>
-            <span>{netProfit >= 0 ? "Net profit" : "Net loss"}</span>
+            <span>{netProfit >= 0 ? "Net profit / खुद नाफा" : "Net loss / खुद घाटा"}</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Inventory Value</span>
+            <span className="eyebrow">Inventory Value / भण्डार मूल्य</span>
             <strong>{formatMoney(inventoryValue)}</strong>
-            <span>Estimated current stock value</span>
+            <span>Estimated current stock value / हालको अनुमानित भण्डार मूल्य</span>
           </article>
         </section>
 
         <section className="dashboard-stats" style={{ marginTop: 18 }}>
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Revenue</span>
+            <span className="eyebrow">This Month&apos;s Revenue / यस महिनाको आम्दानी</span>
             <strong>{formatMoney(monthlyRevenue)}</strong>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Expenses</span>
+            <span className="eyebrow">This Month&apos;s Expenses / यस महिनाको खर्च</span>
             <strong>{formatMoney(monthlyExpenses)}</strong>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Net</span>
+            <span className="eyebrow">This Month&apos;s Net / यस महिनाको खुद</span>
             <strong
               style={{
                 color:
@@ -353,11 +360,11 @@ export default async function AnalyticsPage() {
         </section>
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
-          <p className="eyebrow">Spending overview</p>
-          <h2>Expenses by Category</h2>
+          <p className="eyebrow">Spending overview / खर्चको विवरण</p>
+          <h2>Expenses by Category / श्रेणीअनुसार खर्च</h2>
           {expensesByCategory.length === 0 ? (
             <p className="muted" style={{ marginTop: 12 }}>
-              Record expenses to see where farm spending goes.
+              Record expenses to see where farm spending goes. / खेतको खर्च कहाँ गएको बुझ्न खर्च अभिलेख गर्नुहोस्।
             </p>
           ) : (
             <div className="expense-category-breakdown">
@@ -374,11 +381,11 @@ export default async function AnalyticsPage() {
                       <strong>{formatMoney(amount)}</strong>
                     </div>
                     <progress
-                      aria-label={`${category}: ${share}% of total expenses`}
+                      aria-label={`${category}: ${share}% of total expenses / कुल खर्चको ${share}%`}
                       max={totalExpenses || 1}
                       value={amount}
                     />
-                    <span className="muted">{share}% of total expenses</span>
+                    <span className="muted">{share}% of total expenses / कुल खर्चको {new Intl.NumberFormat("ne-NP").format(share)}%</span>
                   </div>
                 );
               })}
@@ -397,25 +404,25 @@ export default async function AnalyticsPage() {
             }}
           >
             <div>
-              <p className="eyebrow">Crop performance</p>
+              <p className="eyebrow">Crop performance / बालीको प्रदर्शन</p>
               <h2
                 style={{
                   fontSize: "1.7rem",
                   color: "var(--farm-green-deep)",
                 }}
               >
-                Profitability by Crop
+                Profitability by Crop / बालीअनुसार लाभप्रदता
               </h2>
             </div>
             <Link href="/dashboard/crops" className="text-link text-sm">
-              Manage crops →
+              Manage crops / बाली व्यवस्थापन →
             </Link>
           </div>
 
           {cropPerformance.length === 0 ? (
             <div className="empty-state" style={{ marginTop: 18 }}>
-              <h3>No crop data available</h3>
-              <p>Add crops, expenses and harvest sales to see performance.</p>
+              <h3>No crop data available / बालीको डेटा उपलब्ध छैन</h3>
+              <p>Add crops, expenses and harvest sales to see performance. / प्रदर्शन हेर्न बाली, खर्च र उब्जनी बिक्री थप्नुहोस्।</p>
             </div>
           ) : (
             <div style={{ marginTop: 18, display: "grid", gap: 14 }}>
@@ -425,13 +432,13 @@ export default async function AnalyticsPage() {
                     <strong>{crop.name}</strong>
                     {crop.variety && <p>{crop.variety}</p>}
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      {crop.harvestCount} harvest record(s)
+                      {crop.harvestCount} harvest record(s) / {new Intl.NumberFormat("ne-NP").format(crop.harvestCount)} वटा उब्जनी अभिलेख
                     </p>
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      Revenue: {formatMoney(crop.revenue)}
+                      Revenue / आम्दानी: {formatMoney(crop.revenue)}
                     </p>
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      Expenses: {formatMoney(crop.expenses)}
+                      Expenses / खर्च: {formatMoney(crop.expenses)}
                     </p>
                   </div>
 
@@ -444,7 +451,7 @@ export default async function AnalyticsPage() {
                       {formatMoney(crop.profit)}
                     </strong>
                     <p style={{ fontSize: "0.85rem" }}>
-                      {crop.profit >= 0 ? "Profit" : "Loss"}
+                      {crop.profit >= 0 ? "Profit / नाफा" : "Loss / घाटा"}
                     </p>
                   </div>
                 </article>
@@ -454,31 +461,31 @@ export default async function AnalyticsPage() {
           )}
         </section>
 
-        <MonthlyPerformanceChart months={monthlyPerformance} />
+        <MonthlyPerformanceChart months={monthlyPerformance} locale="bilingual" />
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
-          <p className="eyebrow">Production overview</p>
+          <p className="eyebrow">Production overview / उत्पादन विवरण</p>
           <h2
             style={{
               fontSize: "1.7rem",
               color: "var(--farm-green-deep)",
             }}
           >
-            Harvest &amp; Sales Performance
+            Harvest &amp; Sales Performance / उब्जनी तथा बिक्रीको प्रदर्शन
           </h2>
 
           {harvestPerformance.length === 0 ? (
             <div className="empty-state" style={{ marginTop: 18 }}>
-              <h3>No harvest records yet</h3>
+              <h3>No harvest records yet / अहिलेसम्म उब्जनी अभिलेख छैन</h3>
               <p>
-                Record your harvests and sales to see production performance.
+                Record your harvests and sales to see production performance. / उत्पादनको प्रदर्शन हेर्न उब्जनी तथा बिक्री अभिलेख गर्नुहोस्।
               </p>
               <Link
                 href="/dashboard/harvests"
                 className="button button-primary"
                 style={{ marginTop: 8 }}
               >
-                Manage Harvests
+                Manage Harvests / उब्जनी व्यवस्थापन
               </Link>
             </div>
           ) : (
@@ -491,7 +498,7 @@ export default async function AnalyticsPage() {
                   <div style={{ width: "100%" }}>
                     <strong>{item.cropName}</strong>
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      Unit: {item.unit}
+                      Unit / इकाई: {item.unit}
                     </p>
 
                     <div
@@ -504,23 +511,23 @@ export default async function AnalyticsPage() {
                       }}
                     >
                       <div>
-                        <span className="eyebrow">Harvested</span>
+                        <span className="eyebrow">Harvested / उब्जनी</span>
                         <strong>{formatQuantity(item.harvested)}</strong>
                       </div>
 
                       <div>
-                        <span className="eyebrow">Sold</span>
+                        <span className="eyebrow">Sold / बिक्री</span>
                         <strong>{formatQuantity(item.sold)}</strong>
                       </div>
 
                       <div>
-                        <span className="eyebrow">Remaining</span>
+                        <span className="eyebrow">Remaining / बाँकी</span>
                         <strong>{formatQuantity(item.remaining)}</strong>
                       </div>
                     </div>
 
                     <p style={{ marginTop: 12 }}>
-                      Sales revenue:{" "}
+                      Sales revenue / बिक्री आम्दानी:{" "}
                       <strong>{formatMoney(item.revenue)}</strong>
                     </p>
 
@@ -557,8 +564,8 @@ export default async function AnalyticsPage() {
                       }}
                     >
                       {item.harvested > 0
-                        ? `${((item.sold / item.harvested) * 100).toFixed(1)}% sold`
-                        : "No harvest quantity"}
+                        ? `${((item.sold / item.harvested) * 100).toFixed(1)}% sold / ${new Intl.NumberFormat("ne-NP", { maximumFractionDigits: 1 }).format((item.sold / item.harvested) * 100)}% बिक्री`
+                        : "No harvest quantity / उब्जनी मात्रा उपलब्ध छैन"}
                     </span>
                   </div>
                 </article>
