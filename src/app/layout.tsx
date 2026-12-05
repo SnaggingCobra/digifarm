@@ -20,9 +20,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "DigiFarm | Digital Farm Management",
   description: "Manage crops, expenses, irrigation, inventory, and revenue from one modern farm dashboard.",
-  icons: {
-    icon: "/logo.png",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
