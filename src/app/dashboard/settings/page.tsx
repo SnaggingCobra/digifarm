@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { useLocale } from "@/components/locale-provider";
 import { createClient } from "@/utils/supabase/client";
 import { landUnits } from "@/utils/supabase/farm";
+import { readUserLocale, type AppLocale } from "@/utils/locale";
 
 type ProfileForm = {
   full_name: string;
@@ -13,6 +15,7 @@ type ProfileForm = {
   farm_location: string;
   farm_size: string;
   land_unit: string;
+  locale: AppLocale;
 };
 
 const defaultForm: ProfileForm = {
@@ -22,6 +25,7 @@ const defaultForm: ProfileForm = {
   farm_location: "",
   farm_size: "",
   land_unit: "ropani",
+  locale: "en",
 };
 
 const settingsCopy = {
@@ -36,6 +40,10 @@ const settingsCopy = {
     farmLocation: "Farm location",
     farmSize: "Farm size",
     landUnit: "Land unit",
+    language: "Language",
+    languageDescription: "Choose the language used across your farm dashboard.",
+    english: "English",
+    nepali: "नेपाली",
     loadingFarmDetails: "Loading farm details...",
     savingChanges: "Saving changes...",
     saveChanges: "Save changes",
@@ -116,6 +124,10 @@ const settingsCopy = {
     farmLocation: "खेतको स्थान",
     farmSize: "खेतको क्षेत्रफल",
     landUnit: "क्षेत्रफलको एकाइ",
+    language: "भाषा",
+    languageDescription: "आफ्नो खेतबारी ड्यासबोर्डमा प्रयोग हुने भाषा छान्नुहोस्।",
+    english: "English",
+    nepali: "नेपाली",
     loadingFarmDetails: "खेतबारीको विवरण लोड हुँदैछ...",
     savingChanges: "परिवर्तनहरू सुरक्षित हुँदैछन्...",
     saveChanges: "परिवर्तनहरू सुरक्षित गर्नुहोस्",
@@ -187,19 +199,14 @@ const settingsCopy = {
   },
 } as const;
 
-type SettingsLocale = keyof typeof settingsCopy;
-
-function getSettingsLocale(): SettingsLocale {
-  return "en";
-}
-
 export default function SettingsPage() {
-  const locale = getSettingsLocale();
+  const { locale, setLocale } = useLocale();
   const text = settingsCopy[locale];
   const supabase = useMemo(() => createClient(), []);
   const [form, setForm] = useState<ProfileForm>(defaultForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingLocale, setSavingLocale] = useState(false);
   const [resettingRecords, setResettingRecords] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [showResetConfirmation, setShowResetConfirmation] = useState(false);
@@ -235,6 +242,7 @@ export default function SettingsPage() {
         farm_location: data?.farm_location ?? "",
         farm_size: data?.farm_size != null ? String(data.farm_size) : "",
         land_unit: landUnits.includes((data?.land_unit ?? "ropani") as typeof landUnits[number]) ? String(data?.land_unit ?? "ropani") : "ropani",
+        locale: readUserLocale(authData.user?.user_metadata),
       });
     } catch (loadError) {
       console.error("Failed to load profile", loadError);
@@ -254,6 +262,37 @@ export default function SettingsPage() {
 
   function updateField(field: keyof ProfileForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleLocaleToggle(nextLocale: AppLocale) {
+    if (nextLocale === locale || savingLocale) return;
+    setError("");
+    setSuccess("");
+    setLocale(nextLocale);
+    setForm((current) => ({ ...current, locale: nextLocale }));
+
+    try {
+      setSavingLocale(true);
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) return;
+      const { error: preferenceError } = await supabase.auth.updateUser({
+        data: {
+          ...(authData.user.user_metadata ?? {}),
+          locale: nextLocale,
+        },
+      });
+      if (preferenceError) throw preferenceError;
+      setSuccess(
+        nextLocale === "ne"
+          ? "भाषा नेपालीमा परिवर्तन गरियो।"
+          : "Display language switched to English.",
+      );
+    } catch (localeError) {
+      console.error("Failed to save language preference", localeError);
+      setError(settingsCopy[nextLocale].errors.saveFailed);
+    } finally {
+      setSavingLocale(false);
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -297,6 +336,14 @@ export default function SettingsPage() {
 
       const { error: profileError } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
       if (profileError) throw profileError;
+      const { error: preferenceError } = await supabase.auth.updateUser({
+        data: {
+          ...(authData.user.user_metadata ?? {}),
+          locale: nextForm.locale,
+        },
+      });
+      if (preferenceError) throw preferenceError;
+      setLocale(nextForm.locale);
       setSuccess(text.errors.saveSuccess);
     } catch (submitError) {
       console.error("Failed to save profile", submitError);
@@ -557,6 +604,41 @@ export default function SettingsPage() {
 
         {error && <p className="form-message error" role="alert" style={{ marginTop: 8 }}>{error}</p>}
         {success && <p className="form-message success" role="status" style={{ marginTop: 8 }}>{success}</p>}
+
+        <section
+          className="dashboard-card"
+          aria-labelledby="language-preference-heading"
+          style={{ marginTop: 20, maxWidth: 760 }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 id="language-preference-heading" style={{ fontSize: "1.25rem", color: "var(--farm-green-deep)" }}>
+                {text.language}
+              </h2>
+              <p className="muted text-sm" style={{ marginTop: 4 }}>{text.languageDescription}</p>
+            </div>
+            <div className="locale-toggle" role="group" aria-label={text.language}>
+              <button
+                type="button"
+                aria-pressed={locale === "en"}
+                disabled={savingLocale}
+                onClick={() => void handleLocaleToggle("en")}
+                className={`locale-toggle-btn${locale === "en" ? " is-active" : ""}`}
+              >
+                {text.english}
+              </button>
+              <button
+                type="button"
+                aria-pressed={locale === "ne"}
+                disabled={savingLocale}
+                onClick={() => void handleLocaleToggle("ne")}
+                className={`locale-toggle-btn${locale === "ne" ? " is-active" : ""}`}
+              >
+                {text.nepali}
+              </button>
+            </div>
+          </div>
+        </section>
 
         <section className="dashboard-card" style={{ marginTop: 20, maxWidth: 760 }}>
           <form className="auth-form" onSubmit={handleSubmit}>

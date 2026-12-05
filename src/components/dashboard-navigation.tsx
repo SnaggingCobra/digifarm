@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { useLocale } from "@/components/locale-provider";
 
 const allLinks = [
   { href: "/dashboard", label: "Dashboard", nepaliLabel: "ड्यासबोर्ड" },
@@ -10,12 +13,12 @@ const allLinks = [
   { href: "/dashboard/inventory", label: "Inventory", nepaliLabel: "भण्डार" },
   { href: "/dashboard/analytics", label: "Analytics", nepaliLabel: "विश्लेषण" },
   { href: "/dashboard/notebook", label: "Notebook", nepaliLabel: "नोटबुक" },
+  { href: "/dashboard/ai-assistant", label: "AI Assistant", nepaliLabel: "एआई सहायक" },
   { href: "/dashboard/settings", label: "Settings", nepaliLabel: "सेटिङ" },
 ] as const;
 
 type DashboardNavigationProps = {
   activePath: (typeof allLinks)[number]["href"];
-  locale?: "en" | "ne" | "bilingual";
 };
 
 function NavigationLink({
@@ -40,10 +43,8 @@ function NavigationLink({
   );
 }
 
-export function DashboardNavigation({
-  activePath,
-  locale = "en",
-}: DashboardNavigationProps) {
+export function DashboardNavigation({ activePath }: DashboardNavigationProps) {
+  const { locale } = useLocale();
   return (
     <header className="site-header">
       <div className="header-inner dashboard-header-inner">
@@ -51,9 +52,7 @@ export function DashboardNavigation({
           tagline={
             locale === "ne"
               ? "आत्मविश्वासका साथ बढाउनुहोस्"
-              : locale === "bilingual"
-                ? "Grow with certainty / आत्मविश्वासका साथ बढाउनुहोस्"
-                : "Grow with certainty"
+              : "Grow with certainty"
           }
           ariaLabel={locale === "ne" ? "डिजिफार्म गृहपृष्ठ" : "DigiFarm home"}
         />
@@ -64,9 +63,7 @@ export function DashboardNavigation({
                 key={link.href}
                 href={link.href}
                 label={
-                  locale === "bilingual"
-                    ? `${link.label} / ${link.nepaliLabel}`
-                    : locale === "ne"
+                  locale === "ne"
                       ? link.nepaliLabel
                       : link.label
                 }
@@ -75,16 +72,14 @@ export function DashboardNavigation({
             ))}
           </nav>
           <details className="dashboard-nav-mobile">
-            <summary>{locale === "bilingual" ? "Menu / मेनु" : locale === "ne" ? "मेनु" : "Menu"}</summary>
-            <nav aria-label={locale === "ne" || locale === "bilingual" ? "Farm navigation / खेत नेभिगेसन" : "Farm navigation"} className="dashboard-nav-mobile-links">
+            <summary>{locale === "ne" ? "मेनु" : "Menu"}</summary>
+            <nav aria-label={locale === "ne" ? "खेत नेभिगेसन" : "Farm navigation"} className="dashboard-nav-mobile-links">
               {allLinks.map((link) => (
                 <NavigationLink
                   key={link.href}
                   href={link.href}
                   label={
-                    locale === "bilingual"
-                      ? `${link.label} / ${link.nepaliLabel}`
-                      : locale === "ne"
+                  locale === "ne"
                         ? link.nepaliLabel
                         : link.label
                   }

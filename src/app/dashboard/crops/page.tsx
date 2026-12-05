@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { useLocale } from "@/components/locale-provider";
 import { FarmImage } from "@/components/farm-image";
 import { createClient } from "@/utils/supabase/client";
 
@@ -213,10 +214,6 @@ function getCropImage(name: string) {
   return cropImages[name.trim().toLowerCase()] ?? "/farm-empty.jpg";
 }
 
-function getCropLocale(): CropLocale {
-  return "en";
-}
-
 function getCropNameLabel(name: string, locale: CropLocale) {
   const knownCrop = popularCrops.find(
     (crop) => crop.toLowerCase() === name.trim().toLowerCase(),
@@ -271,7 +268,7 @@ const baseForm = {
 };
 
 export default function CropsPage() {
-  const locale = getCropLocale();
+  const { locale } = useLocale();
   const copy = cropCopy[locale];
   const supabase = useMemo(() => createClient(), []);
   const [crops, setCrops] = useState<CropRecord[]>([]);

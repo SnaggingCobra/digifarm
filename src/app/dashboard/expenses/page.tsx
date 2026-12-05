@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { useLocale } from "@/components/locale-provider";
 import { createClient } from "@/utils/supabase/client";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 
@@ -223,10 +224,6 @@ function emptyForm(): ExpenseForm {
   };
 }
 
-function getExpenseLocale(): ExpenseLocale {
-  return "en";
-}
-
 function formatMoney(amount: number, locale: ExpenseLocale) {
   const isNepali = locale === "ne";
   return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
@@ -239,7 +236,7 @@ function formatMoney(amount: number, locale: ExpenseLocale) {
 }
 
 export default function ExpensesPage() {
-    const locale = getExpenseLocale();
+    const { locale } = useLocale();
     const copy = expenseCopy[locale];
     const supabase = useMemo(() => createClient(), []);
     const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);

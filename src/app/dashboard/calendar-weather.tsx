@@ -157,7 +157,7 @@ export function CalendarWeather({
       </div>
 
       <p className="calendar-location-privacy">
-        We may need your location permission for whethers.
+        We need your location permission to show your local forecast. Your coordinates are not saved.
       </p>
 
       {error && (

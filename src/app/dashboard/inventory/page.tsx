@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { useLocale } from "@/components/locale-provider";
 import { createClient } from "@/utils/supabase/client";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 
@@ -404,10 +405,6 @@ const inventoryCopy = {
 
 type InventoryLocale = keyof typeof inventoryCopy;
 
-function getInventoryLocale(): InventoryLocale {
-  return "en";
-}
-
 function formatQuantity(value: number | string, locale: InventoryLocale) {
   const quantity = Number(value);
   if (!Number.isFinite(quantity)) return "0";
@@ -448,7 +445,7 @@ function getLocalDateInputValue(date = new Date()) {
 }
 
 export default function InventoryPage() {
-  const locale = getInventoryLocale();
+  const { locale } = useLocale();
   const text = inventoryCopy[locale];
   const supabase = useMemo(() => createClient(), []);
   const [items, setItems] = useState<InventoryItem[]>([]);

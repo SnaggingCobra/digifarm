@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
+import { useLocale } from "@/components/locale-provider";
 import { createClient } from "@/utils/supabase/client";
 const units = [ 
     "kg",
@@ -383,10 +384,6 @@ function emptySaleForm(): SaleForm {
 
 }
 
-function getHarvestLocale(): HarvestLocale {
-  return "en";
-}
-
 function formatMoney(amount: number, locale: HarvestLocale) {
   const isNepali = locale === "ne";
   return `${isNepali ? "रु." : "Rs."} ${new Intl.NumberFormat(
@@ -422,7 +419,7 @@ function translateCropName(name: string, locale: HarvestLocale) {
 }
 
 export default function HarvestsPage() {
-  const locale = getHarvestLocale();
+  const { locale } = useLocale();
   const copy = harvestCopy[locale];
   const supabase = useMemo(() => createClient(), []);
 

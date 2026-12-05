@@ -7,7 +7,11 @@ test("redirects allow only exact local destinations", () => {
   assert.equal(safeRedirect("/dashboard"), "/dashboard");
   assert.equal(safeRedirect("/dashboard/crops"), "/dashboard/crops");
   assert.equal(safeRedirect("/dashboard/expenses"), "/dashboard/expenses");
+  assert.equal(safeRedirect("/dashboard/harvests"), "/dashboard/harvests");
+  assert.equal(safeRedirect("/dashboard/inventory"), "/dashboard/inventory");
+  assert.equal(safeRedirect("/dashboard/analytics"), "/dashboard/analytics");
   assert.equal(safeRedirect("/dashboard/notebook"), "/dashboard/notebook");
+  assert.equal(safeRedirect("/dashboard/ai-assistant"), "/dashboard/ai-assistant");
   assert.equal(safeRedirect("/dashboard/settings"), "/dashboard/settings");
   assert.equal(safeRedirect("/update-password"), "/update-password");
   for (const destination of [null, undefined, "https://evil.test", "//evil.test", "/\\evil.test", "/dashboard/../auth/callback", "/update-password?next=https://evil.test", "%2f%2fevil.test", ["/update-password"]]) {
@@ -80,7 +84,10 @@ test("farmer details preserve metadata names and allow empty optional fields", (
 test("notebook metadata is bounded and rejects malformed or duplicate tasks", () => {
   assert.deepEqual(readTasks(null), []);
   const valid = { id: "first", title: "Water seedlings", done: false };
-  assert.deepEqual(readTasks([valid, valid, null, { id: "bad", title: "", done: false }, { ...valid, id: "other", done: "false" }]), [valid]);
+  assert.deepEqual(
+    readTasks([valid, valid, null, { id: "bad", title: "", done: false }, { ...valid, id: "other", done: "false" }]),
+    [{ ...valid, dueDate: null, cropId: null, priority: "normal" }],
+  );
   assert.equal(readTasks(Array.from({ length: 30 }, (_, index) => ({ ...valid, id: String(index) }))).length, taskLimit);
   assert.deepEqual(readTasks([{ ...valid, title: "x".repeat(121) }]), []);
 });

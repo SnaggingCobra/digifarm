@@ -16,7 +16,7 @@ export function AuthShell({ title, eyebrow, children }: { title: string; eyebrow
         <Brand light />
         <div className="auth-story-content">
           <p className="eyebrow">Rooted in your everyday</p>
-          <h2 style={{ fontFamily: "Georgia, serif" }}>A little more clarity.<br />Room to grow.</h2>
+          <h2 style={{ fontFamily: "var(--font-display), Georgia, serif" }}>A little more clarity.<br />Room to grow.</h2>
           
           <p>For the land you tend, and the days ahead.</p>
         </div>
@@ -28,7 +28,7 @@ export function AuthShell({ title, eyebrow, children }: { title: string; eyebrow
             
             
             <p className="eyebrow">{eyebrow}</p>
-            <h1 id="auth-title" style={{ fontFamily: "Georgia, serif" }}>{title}</h1>
+            <h1 id="auth-title" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>{title}</h1>
           </header>
           {children}
         </div>

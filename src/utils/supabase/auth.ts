@@ -45,7 +45,11 @@ const safeRedirectPaths = [
   "/dashboard",
   "/dashboard/crops",
   "/dashboard/expenses",
+  "/dashboard/harvests",
+  "/dashboard/inventory",
+  "/dashboard/analytics",
   "/dashboard/notebook",
+  "/dashboard/ai-assistant",
   "/dashboard/settings",
   "/update-password",
 ] as const;

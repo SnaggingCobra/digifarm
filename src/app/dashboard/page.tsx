@@ -7,6 +7,7 @@ import { FarmImage } from "@/components/farm-image";
 import { createClient, getVerifiedUser } from "@/utils/supabase/server";
 import { getSupabaseErrorMessage } from "@/utils/supabase/errors";
 import { readTasks, type NotebookTask } from "@/utils/supabase/farm";
+import { readUserLocale } from "@/utils/locale";
 
 const dashboardCopy = {
   en: {
@@ -129,10 +130,6 @@ const dashboardCopy = {
 
 type DashboardLocale = keyof typeof dashboardCopy;
 
-function getDashboardLocale(): DashboardLocale {
-  return "en";
-}
-
 function getCropStatusLabel(status: string, locale: DashboardLocale) {
   const copy = dashboardCopy[locale];
   const statusLabels: Record<string, string> = {
@@ -166,9 +163,9 @@ function formatMoney(amount: number, locale: DashboardLocale) {
 }
 
 export default async function DashboardPage() {
-  const locale = getDashboardLocale();
-  const copy = dashboardCopy[locale];
   const { user, error } = await getVerifiedUser();
+  const locale: DashboardLocale = readUserLocale(user?.user_metadata);
+  const copy = dashboardCopy[locale];
 
   if (!user) {
     if (error) {
@@ -332,16 +329,31 @@ export default async function DashboardPage() {
       <DashboardNavigation activePath="/dashboard" />
 
       <main className="page-width dashboard-main">
-        <section className="dashboard-welcome">
+        <section className="dashboard-welcome animate-rise">
           <div className="dashboard-welcome-intro">
             <p className="eyebrow" style={{ marginBottom: 8 }}>{farmName}</p>
             <h1 className="dashboard-header" style={{ margin: 0 }}>
               {getGreeting(fullName, locale)}
             </h1>
-            <p style={{ marginTop: 10, color: "rgba(28, 42, 35, 0.68)" }}>
+            <p style={{ marginTop: 10, color: "rgba(28, 42, 35, 0.72)" }}>
               {copy.todaySummary}
             </p>
-            {profile?.farm_location && <p style={{ marginTop: 6, color: "rgba(28, 42, 35, 0.68)" }}>{profile.farm_location}</p>}
+            {profile?.farm_location && (
+              <p style={{ marginTop: 6, fontSize: "0.9rem", fontWeight: 600, color: "var(--farm-green)" }}>
+                {profile.farm_location}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link href="/dashboard/crops" className="button button-primary button-small">
+                {copy.manageCrops}
+              </Link>
+              <Link href="/dashboard/expenses" className="button button-secondary button-small">
+                {copy.addExpense}
+              </Link>
+              <Link href="/dashboard/ai-assistant" className="button button-light button-small">
+                {locale === "ne" ? "एआई सहायक" : "Ask DigiFarm AI"}
+              </Link>
+            </div>
           </div>
           <CalendarWeather
             initialToday={today}
@@ -391,7 +403,8 @@ export default async function DashboardPage() {
           </article>
         </section>
 
-        <section className="dashboard-card" style={{ marginTop: 24 }}>
+        <div className="dashboard-grid" style={{ marginTop: 24, gridTemplateColumns: "1fr 1fr", alignItems: "start" }}>
+        <section className="dashboard-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div>
               <p className="eyebrow" style={{ marginBottom: 0 }}>{copy.expenseOverview}</p>
@@ -426,11 +439,11 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        <section className="dashboard-card" style={{ marginTop: 24 }}>
+        <section className="dashboard-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div>
               <p className="eyebrow" style={{ marginBottom: 0 }}>{copy.cropOverview}</p>
-              <h2 style={{ fontSize: "2rem", color: "var(--farm-green-deep)" }}>{copy.yourCrops}</h2>
+              <h2 style={{ fontSize: "1.7rem", color: "var(--farm-green-deep)" }}>{copy.yourCrops}</h2>
             </div>
             <Link href="/dashboard/crops" className="text-link text-sm">{copy.viewAll} →</Link>
           </div>
@@ -471,6 +484,7 @@ export default async function DashboardPage() {
             </div>
           )}
         </section>
+        </div>
 
         <section className="dashboard-grid" style={{ marginTop: 24, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           <Link href="/dashboard/crops" className="dashboard-card dashboard-action-card">

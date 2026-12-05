@@ -1,10 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getVerifiedUser } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
 
 const MAX_MESSAGE_LENGTH = 1000;
+const MAX_REQUEST_BYTES = 64 * 1024;
+const MAX_HISTORY_MESSAGES = 8;
 
 const FARMING_INSTRUCTIONS = `
 You are DigiFarm AI, a personal farming assistant
@@ -46,85 +48,142 @@ RESPONSE STYLE:
 - Clearly explain uncertainty when diagnosing crop diseases.
 `;
 
+type ConversationMessage = {
+  role: "user" | "model";
+  text: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readHistory(value: unknown): ConversationMessage[] {
+  if (!Array.isArray(value)) return [];
+
+  const history: ConversationMessage[] = [];
+  for (const item of value.slice(-MAX_HISTORY_MESSAGES)) {
+    if (!isRecord(item) || typeof item.text !== "string") continue;
+    if (item.text.length > MAX_MESSAGE_LENGTH || !item.text.trim()) continue;
+    if (item.role !== "user" && item.role !== "model") continue;
+
+    const previousMessage = history[history.length - 1];
+    if (
+      (item.role === "user" && previousMessage?.role === "user") ||
+      (item.role === "model" && previousMessage?.role !== "user")
+    ) {
+      continue;
+    }
+
+    history.push({ role: item.role, text: item.text });
+  }
+
+  if (history[history.length - 1]?.role === "user") history.pop();
+  return history;
+}
+
 export async function POST(request: Request) {
-try {
-    // Verify 
-    const {user} = await getVerifiedUser();
+  try {
+    const { user } = await getVerifiedUser();
     if (!user) {
-        return NextResponse.json({
-            error: "Please Log in to Use DigiFarm AI",
-        }, {status: 401}
-    );
+      return NextResponse.json(
+        { error: "Please log in to use DigiFarm AI." },
+        { status: 401 },
+      );
     }
 
-    if (!process.env.GOOGLE_GENAI_API_KEY) {
-        return NextResponse.json({
-            error: "Google GenAI API key is not configured.",
-        }, {status: 500}
-    );
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "DigiFarm AI is not configured. Please try again later." },
+        { status: 503 },
+      );
     }
 
-    const body = await request.json();
-    const message = 
-    typeof body.message === "string" ? body.message.trim() : "";
-
-    if (!message || message.length === 0) {
-        return NextResponse.json({
-            error: "Message is required.",
-        }, {status: 400}
-    );
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
     }
 
-    const history = Array.isArray(body.history)
-      ? body.history.slice(-8)
-      : [];
+    const requestBody = await request.text();
+    if (new TextEncoder().encode(requestBody).byteLength > MAX_REQUEST_BYTES) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+    }
 
-    const validHistory = history
-      .filter(
-        (item: unknown) =>
-          item !== null &&
-          typeof item === "object" &&
-          "role" in item &&
-          "text" in item &&
-          ["user", "model"].includes(
-            String(item.role)
-          ) &&
-          typeof item.text === "string" &&
-          item.text.length <= MAX_MESSAGE_LENGTH
-      )
-      .map((item: { role: "user" | "model"; text: string }) => ({
-        role: item.role,
-        parts: [{ text: item.text }],
-      }));
+    let body: unknown;
+    try {
+      body = JSON.parse(requestBody);
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
 
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-    });
+    if (!isRecord(body)) {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
 
-    const response = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-      contents: [
-        ...validHistory,
-        {
-          role: "user",
-          parts: [{ text: message }],
-        },
-      ],
-        config: {
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    if (!message) {
+      return NextResponse.json({ error: "Message is required." }, { status: 400 });
+    }
+    if (message.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json(
+        { error: `Messages must be ${MAX_MESSAGE_LENGTH} characters or fewer.` },
+        { status: 400 },
+      );
+    }
+
+    const history = readHistory(body.history);
+    const ai = new GoogleGenAI({ apiKey });
+    const preferredModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const candidateModels = Array.from(
+      new Set([preferredModel, "gemini-3.6-flash", "gemini-3.5-flash"]),
+    );
+
+    const contents = [
+      ...history.map(({ role, text }) => ({
+        role,
+        parts: [{ text }],
+      })),
+      {
+        role: "user",
+        parts: [{ text: message }],
+      },
+    ];
+
+    let answer = "";
+    let lastError: unknown;
+    for (const model of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: {
             systemInstruction: FARMING_INSTRUCTIONS,
             temperature: 0.4,
             maxOutputTokens: 1200,
-      },
-    }); 
-    const answer = response.text?.trim();
-    if(!answer ) {
-        throw new Error("Failed to generate a response from the AI model.");
+          },
+        });
+        const text = response.text?.trim();
+        if (text) {
+          answer = text;
+          break;
+        }
+        lastError = new Error(`Model ${model} returned an empty response.`);
+      } catch (modelError) {
+        lastError = modelError;
+        console.warn(`DigiFarm AI model ${model} failed, trying fallback if available:`, modelError);
+      }
     }
+
+    if (!answer) {
+      throw lastError ?? new Error("The AI model returned an empty response.");
+    }
+
     return NextResponse.json({ answer });
-} catch (error) {
-    console.error("DigiFarm AI Error:", error);
-    return NextResponse.json({
-        error: "An error occurred while processing your request.",
-    }, {status: 500});
-}
+  } catch (error) {
+    console.error("DigiFarm AI request failed:", error);
+    return NextResponse.json(
+      { error: "DigiFarm AI is temporarily unavailable. Please try again later." },
+      { status: 503 },
+    );
+  }
 }

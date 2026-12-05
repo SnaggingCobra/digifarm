@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export function Brand({
   light = false,
@@ -11,27 +12,24 @@ export function Brand({
   tagline?: string;
   ariaLabel?: string;
 } = {}) {
-  const markClasses = light
-    ? "bg-[#f7f5eb] text-[#1f382b]"
-    : "bg-[#254e3c] text-[#f7f5eb]";
-
   return (
     <Link href="/" className="inline-flex items-center gap-3 text-left no-underline" aria-label={ariaLabel}>
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-black shadow-sm ${markClasses} ${light ? "border-[#f7f5eb]/40" : "border-[#254e3c]/10"}`}
+        className={`relative block overflow-hidden rounded-xl ${
+          light ? "bg-white/95 px-2.5 py-1 shadow-sm" : ""
+        }`}
+        style={{ width: compact ? 120 : 156, height: compact ? 40 : 52 }}
       >
-        DF
+        <Image
+          src="/logo.png"
+          alt=""
+          fill
+          priority
+          sizes={compact ? "120px" : "156px"}
+          className={`object-contain object-center ${light ? "" : "mix-blend-multiply"}`}
+        />
       </span>
-      {!compact && (
-        <span className="flex flex-col leading-tight">
-          <span className={`text-lg font-black tracking-tight ${light ? "text-[#f7f5eb]" : "text-[#1d352d]"}`}>
-            DigiFarm
-          </span>
-          <span className={`text-[11px] uppercase tracking-[0.18em] ${light ? "text-[#ecf4dc]" : "text-[#586a5f]"}`}>
-            {tagline}
-          </span>
-        </span>
-      )}
+      <span className="sr-only">{tagline}</span>
     </Link>
   );
 }
