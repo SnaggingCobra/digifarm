@@ -2,125 +2,95 @@
 
 ![DigiFarm Logo](public/logo.png)
 
-DigiFarm is a practical farm management web app built for farmers in Nepal. Instead of scattering crop dates, fertilizer costs, harvest weights, and market sales across paper notebooks and spreadsheets, you can keep everything in one place—in either **English** or **नेपाली**.
+## Overview
 
----
+DigiFarm is a software solution for farmers in Nepal. Previously, farmers had to store data in multiple sources. Using DigiFarm means this is now all in one place and users can switch between English and/or Nepali.
 
-## Pages & What Each One Does
+## Pages & Features
 
-> **Note on screenshots:** Drop PNG screenshots into `docs/screenshots/` using the filenames below to display live previews right in this README.
+Insert `.png` images in the `docs/screenshots/` folder for inclusion in this README.
 
-### 1. Entry & Language Switcher (`/`)
-The front door of the app. Visitors can switch between **English** and **नेपाली** from the top bar and go straight to **Sign in** (`/login`) or **Create account** (`/signup`).
+### 1. Login and Language
 
-- Routes: `/` (`src/app/page.tsx`), `/login`, `/signup`, `/register`, `/forgot-password`, `/update-password`
-- Screenshot: `docs/screenshots/home.png`
+A page from which users can both log in and sign up. A language switcher can also be used to switch between English and Nepali. Pages: `/`, `/login`, `/signup`, `/register` and `/forgot-password` and `/update-password`.
 
-### 2. Dashboard Overview (`/dashboard`)
-Your daily home base once signed in. It greets you by name and farm location, pairs your upcoming crop/task dates with a **7-day local weather forecast**, shows five key numbers (Active Crops, Farm Size, Total Expenses, Revenue, and This Month's Spending), and lists recent expenses and crops side by side.
+Screenshot: `docs/screenshots/home.png`
 
-- Screenshot: `docs/screenshots/dashboard.png`
+### 2. Dashboard
 
-### 3. Crops (`/dashboard/crops`)
-Track every crop block on your farm—crop name, variety (e.g., *Srijana Hybrid* tomato or *Sabitri* rice), planted area, planting date, expected harvest date, notes, and current stage (`planned`, `growing`, `ready`, `harvested`).
+After logging in a dashboard is displayed. A user is greeted by their name along with their farm's location. Details such as upcoming farm work and crops, plus a 7-day local weather forecast are shown. Statistics include: Number of Crops, Farm Area, Total Spending, Income and Monthly Spending. Most recent spending and crops are then also shown, again side-by-side.
 
-- Screenshot: `docs/screenshots/crops.png`
+Screenshot: `docs/screenshots/dashboard.png`
 
-### 4. Expenses (`/dashboard/expenses`)
-Record day-to-day farm spending across 12 categories (`Seeds`, `Fertilizer`, `Pesticides`, `Labor`, `Irrigation`, `Equipment`, `Transport`, `Land Preparation`, `Animal Feed`, `Electricity`, `Fuel`, `Other`). Each expense can optionally be linked to a specific crop and filtered by category.
+### 3. Crops
 
-- Screenshot: `docs/screenshots/expenses.png`
+For each of the farm's crops, users can specify the crop name (such as Srijana Hybrid tomatoes or Sabitri rice) and area. The date on which it was planted and expected harvest date can also be added. Each crop can then be labelled as: To Do, In Growth, Ready for Harvest and Harvested.
 
-### 5. Harvests & Sales (`/dashboard/harvests`)
-Log each harvest batch with quantity and unit (`kg`, `quintal`, etc.), then record market sales against those harvests with buyer name and unit price. Remaining unsold stock is calculated automatically from harvests minus sales.
+Screenshot: `docs/screenshots/crops.png`
 
-- Screenshot: `docs/screenshots/harvests.png`
+### 4. Expenses
 
-### 6. Inventory & Farm Assets (`/dashboard/inventory`)
-Split into two clear parts:
-- **Consumable Supplies** (`Seeds`, `Fertilizers`, `Pesticides`, `Tools`, `Others`): Stock changes are recorded through `purchase`, `usage`, and `adjustment` transactions. Database triggers keep `current_quantity` accurate, prevent negative stock, and flag items at or below their `reorder_level`.
-- **Farm Assets** (`Assets`): Durable equipment like mini tillers or tractors, tracked with purchase date and purchase cost.
+Expenses incurred on a farm can be input in 12 categories: Seeds, Fertiliser, Pesticides, Labour, Irrigation, Equipment, Transport, Land Preparation, Animal Food, Electricity, Fuel and Other. Filters can be applied to show expenses for specific crops and/or category(ies).
 
-- Screenshot: `docs/screenshots/inventory.png`
+Screenshot: `docs/screenshots/expenses.png`
 
-### 7. Analytics (`/dashboard/analytics`)
-Compare monthly revenue against expenses with a month-by-month performance chart, net profit/loss indicators, and an expense breakdown by category.
+### 5. Harvests & Sales
 
-- Screenshot: `docs/screenshots/analytics.png`
+Quantities (for example in kg and/or quintal) of a farm's harvest can be input. Customers and unit prices can then be specified for sales made to certain markets. Remaining farm stock is automatically determined by taking away sales from harvests.
 
-### 8. Farm Notebook (`/dashboard/notebook`)
-A lightweight checklist for everyday farm chores. Each task supports a due date, priority (`low`, `normal`, `high`), completion toggle, and an optional link to a crop.
+Screenshot: `docs/screenshots/harvests.png`
 
-- Screenshot: `docs/screenshots/notebook.png`
+### 6. Inventory & Assets
 
-### 9. DigiFarm AI (`/dashboard/ai-assistant`)
-A bilingual (English and Nepali) agronomy assistant powered by Google Gemini (`@google/genai`). Ask about crop diseases, organic compost, irrigation timing, or seasonal planting in Nepal, or click one of the starter prompts to begin.
+**Inventory**
 
-- Screenshot: `docs/screenshots/ai-assistant.png`
+Sections include: Seeds, Fertilisers, Pesticides, Tools and Other. Stock can be changed through buying, using and manual amendment. Supabase database functions guarantee that inventory levels are continually accurate and prevent negative values. Users are notified when an inventory item's stock hits, or drops under, a designated re-order point.
 
-### 10. Settings (`/dashboard/settings`)
-- **Language Toggle**: Switch the entire dashboard between **English** and **नेपाली** with one click (saved to your Supabase user metadata and cookie).
-- **Farm Profile**: Update your name, phone, farm name, location, farm size, and land unit (`ropani`, `aana`, `bigha`, `kattha`, `dhur`, `hectare`, `acre`).
-- **Backup & Reset**: Download a full JSON backup of your farm records, or reset all farm records by typing `DELETE` (keeps your account and profile).
+**Assets**
 
-- Screenshot: `docs/screenshots/settings.png`
+Non-perishable items such as mini-tillers and tractors can be listed here. Users can input when and for how much each was purchased.
 
----
+Screenshot: `docs/screenshots/inventory.png`
 
-## Tech Stack
+### 7. Analytics
 
-- **Framework**: Next.js 16 (App Router) & React 19
-- **Language**: TypeScript & Tailwind CSS v4
-- **Backend & Auth**: Supabase Auth & Postgres with Row Level Security (RLS)
-- **Weather**: Open-Meteo 7-day forecast API (`/api/weather`)
-- **AI Assistant**: Google GenAI SDK (`@google/genai`) via `/api/farm-assistant`
+A graph compares farm monthly income and spending. Additional insights are provided on profit/loss and spending by category.
 
----
+Screenshot: `docs/screenshots/analytics.png`
 
-## Running Locally
+### 8. Farm Notebook
 
-You need **Node.js**, **npm**, a **Supabase** project, and (optionally) a **Gemini API key** for the AI assistant.
+A basic task-list for a farm. Tasks can have due dates and can be ranked as Low, Medium or High priority. Tasks can also be labelled as completed. As with crops, tasks can be filtered by crop.
 
-1. **Install dependencies:**
+Screenshot: `docs/screenshots/notebook.png`
 
-   ```bash
-   npm install
-   ```
+### 9. DigiFarm AI
 
-2. **Configure environment variables:**
-   Create `.env.local` in the project root:
+An English and/or Nepali speaking ‘bot’ for farms. This uses the Google Gemini (`@google/genai`) AI service. Users can ask about, for example, crop disease, home-composting, ideal irrigation times and optimum planting times for Nepal. There is also the option to pick from pre-defined questions.
 
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-   GEMINI_API_KEY=your-gemini-api-key
-   GEMINI_MODEL=gemini-3.8-flash
-   ```
+Screenshot: `docs/screenshots/ai-assistant.png`
 
-   > Never put a Supabase service-role key or `GEMINI_API_KEY` in a `NEXT_PUBLIC_` variable.
+### 10. Settings
 
-3. **Apply database migrations:**
-   Run the SQL files in `supabase/migrations/` in filename order against your Supabase Postgres database.
+**Language Switcher**
 
-4. **Configure Supabase Auth URLs:**
-   Add `http://localhost:3000` (and `/auth/callback`) to your Supabase Auth Site URL and Redirect URLs.
+A tool to swiftly change between English and Nepali in the dashboard. User and metadata is saved in Supabase. An appropriate cookie is also created.
 
-5. **Start the dev server:**
+**User Settings**
 
-   ```bash
-   npm run dev
-   ```
+Users can amend personal information (such as name and phone number) and farm data (for example farm name, location, area and units (`ropani`, `aana`, `bigha`, `kattha`, `dhur`, `hectare` and/or `acre`)).
 
-   Open [http://localhost:3000](http://localhost:3000).
+**Data Backup & Factory Reset**
 
----
+Full farm data can be exported in JSON. Alternatively, all farm data can be deleted by typing `DELETE`. User and settings data is however preserved.
 
-## Common Commands
+Screenshot: `docs/screenshots/settings.png`
 
-```bash
-npm run dev        # Start local development server
-npm run lint       # Run ESLint
-npx tsc --noEmit   # Run TypeScript type check
-npm run build      # Create production build
-npm start          # Serve production build locally
-```
+## Software
+
+- **Front-end**: Next.js 16 (App Router), React 19
+- **Languages**: TypeScript, Tailwind CSS v4
+- **Back-end**: Supabase authentication and Postgres (including Row Level Security (RLS))
+- **Weather**: 7-day local weather API (Open-Meteo) — `/api/weather`
+- **AI Bot**: Google's GenAI SDK (`@google/genai`) — `/api/farm-assistant`
+
