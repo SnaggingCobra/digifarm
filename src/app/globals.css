@@ -855,6 +855,25 @@ p {
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url("/plant-orb.cur") 0 0, auto;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  .button,
+  .dashboard-nav-link {
+    cursor: url("/plant-orb.cur") 0 0, pointer;
+  }
+}
+
 .locale-toggle {
   display: inline-flex;
   align-items: center;
@@ -2100,6 +2119,7 @@ button, a, input, select, textarea {
   }
 }
 
+
 @keyframes harvest-image-arrive {
   from {
     transform: scale(1.06);
@@ -2163,7 +2183,8 @@ button, a, input, select, textarea {
 
   .home-page .hero-display-title {
     max-width: 12ch;
-    font-size: clamp(2.7rem, 13vw, 3.7rem);
+    font-size: clamp(2.7rem, 13----------------------------------
+    vw, 3.7rem);
   }
 
   .home-work-stages {
