@@ -8,22 +8,22 @@ import type { AppLocale } from "@/utils/locale";
 
 const copy = {
   en: {
-    brandTagline: "Your farm, season by season",
+    brandTagline: "Your farm, all in one place",
     brandAria: "DigiFarm home",
     signIn: "Sign in",
     getStarted: "Create account",
-    eyebrow: "For the hands that grow our food",
-    title: "From first planting to the final harvest.",
+    eyebrow: "For farmers who grow our food",
+    title: "Plan your farm. Grow with confidence.",
     description:
-      "Bring crop plans, field notes, farm costs and harvest records together, and make each season easier to tend.",
-    primaryCta: "Open your farm",
-    secondaryCta: "Start a farm record",
+      "Keep crop plans, notes, costs, and harvests in one place. Make each season easier to manage.",
+    primaryCta: "Sign in to your farm",
+    secondaryCta: "Create an account",
     photoAlt: "A farmer holding a fresh rice harvest in their hands",
-    fieldCaption: "The people behind every harvest",
-    fieldTitle: "Every season begins with a farmer.",
-    fieldNote: "Built around the seasons farmers live by.",
-    workStages: ["Crops", "Field notes", "Farm costs", "Harvest"],
-    fieldCoordinate: "GROWN BY HAND / FIELD NOTE 01",
+    fieldCaption: "Made for farmers",
+    fieldTitle: "Every harvest starts with your hard work.",
+    fieldNote: "Simple tools for every growing season.",
+    workStages: ["Crops", "Tasks", "Costs", "Harvests"],
+    fieldCoordinate: "FARM NOTE 01",
     footerCopy: "© 2026 DigiFarm",
   },
   ne: {

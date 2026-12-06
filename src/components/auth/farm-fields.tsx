@@ -5,8 +5,8 @@ export function FarmerFields({ metadata = {}, optional = false }: { metadata?: R
     <div className="field"><label htmlFor="farm_name">Farm name</label><input id="farm_name" name="farm_name" autoComplete="organization" maxLength={100} defaultValue={metadataText(metadata.farm_name)} /></div>
     <div className="field"><label htmlFor="farm_location">Farm location</label><input id="farm_location" name="farm_location" maxLength={160} defaultValue={metadataText(metadata.farm_location)} /></div>
     <div className="form-grid">
-      <div className="field"><label htmlFor="farm_size">Farm size</label><input id="farm_size" name="farm_size" type="number" min="0" step="any" defaultValue={typeof metadata.farm_size === "number" && Number.isFinite(metadata.farm_size) ? metadata.farm_size : ""} /></div>
-      <div className="field"><label htmlFor="land_unit">Land unit</label><select id="land_unit" name="land_unit" defaultValue={landUnits.some((unit) => unit === metadata.land_unit) ? String(metadata.land_unit) : "ropani"}>{landUnits.map((unit) => <option key={unit} value={unit}>{unit[0].toUpperCase() + unit.slice(1)}</option>)}</select></div>
+      <div className="field"><label htmlFor="farm_size">Farm area</label><input id="farm_size" name="farm_size" type="number" min="0" step="any" defaultValue={typeof metadata.farm_size === "number" && Number.isFinite(metadata.farm_size) ? metadata.farm_size : ""} /></div>
+      <div className="field"><label htmlFor="land_unit">Area unit</label><select id="land_unit" name="land_unit" defaultValue={landUnits.some((unit) => unit === metadata.land_unit) ? String(metadata.land_unit) : "ropani"}>{landUnits.map((unit) => <option key={unit} value={unit}>{unit[0].toUpperCase() + unit.slice(1)}</option>)}</select></div>
     </div>
   </>;
   return <>

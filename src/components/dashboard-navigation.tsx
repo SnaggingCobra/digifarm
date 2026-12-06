@@ -11,10 +11,10 @@ const allLinks = [
   { href: "/dashboard/crops", label: "Crops", nepaliLabel: "बालीको अभिलेख" },
   { href: "/dashboard/expenses", label: "Expenses", nepaliLabel: "खेतबारीको खर्च" },
   { href: "/dashboard/harvests", label: "Harvests & Sales", nepaliLabel: "उब्जनी र बिक्री" },
-  { href: "/dashboard/inventory", label: "Inventory", nepaliLabel: "खेतबारीको भण्डार" },
-  { href: "/dashboard/analytics", label: "Analytics", nepaliLabel: "खेतबारीको हिसाब" },
-  { href: "/dashboard/notebook", label: "Notebook", nepaliLabel: "खेतबारीको टिपोट" },
-  { href: "/dashboard/ai-assistant", label: "DigiAI", nepaliLabel: "कृषि सल्लाह" },
+  { href: "/dashboard/inventory", label: "Supplies", nepaliLabel: "खेतबारीको भण्डार" },
+  { href: "/dashboard/analytics", label: "Reports", nepaliLabel: "खेतबारीको हिसाब" },
+  { href: "/dashboard/notebook", label: "Tasks", nepaliLabel: "खेतबारीको टिपोट" },
+  { href: "/dashboard/ai-assistant", label: "Farm help", nepaliLabel: "कृषि सल्लाह" },
   { href: "/dashboard/settings", label: "Settings", nepaliLabel: "खेतबारीको सेटिङ" },
 ] as const;
 
@@ -63,13 +63,13 @@ export function DashboardNavigation({ activePath }: DashboardNavigationProps) {
           ariaLabel={locale === "ne" ? "डिजिफार्म गृहपृष्ठ" : "DigiFarm home"}
         />
         <p className="dashboard-sidebar-caption">
-          {locale === "ne" ? "तपाईंको खेत · तपाईंको ऋतु" : "YOUR FARM / YOUR SEASON"}
+          {locale === "ne" ? "तपाईंको खेत · तपाईंको ऋतु" : "FARM DASHBOARD"}
         </p>
         <nav aria-label={navigationLabel} className="dashboard-nav-desktop">
           <NavigationLinks activePath={activePath} locale={locale} />
         </nav>
         <div className="dashboard-sidebar-footer">
-          <p>{locale === "ne" ? "तपाईंको खेतबारी, व्यवस्थित।" : "Your farm, in good order."}</p>
+          <p>{locale === "ne" ? "तपाईंको खेतबारी, व्यवस्थित।" : "Manage your farm in one place."}</p>
           <LogoutButton locale={locale} />
         </div>
       </aside>

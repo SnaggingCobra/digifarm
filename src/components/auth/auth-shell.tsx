@@ -15,10 +15,10 @@ export function AuthShell({ title, eyebrow, children }: { title: string; eyebrow
         />
         <Brand light />
         <div className="auth-story-content">
-          <p className="eyebrow">Rooted in your everyday</p>
-          <h2 style={{ fontFamily: "var(--font-display), Georgia, serif" }}>A little more clarity.<br />Room to grow.</h2>
+          <p className="eyebrow">Tools for everyday farm work</p>
+          <h2 style={{ fontFamily: "var(--font-display), Georgia, serif" }}>Manage your farm.<br />Grow with confidence.</h2>
           
-          <p>For the land you tend, and the days ahead.</p>
+          <p>Simple tools to help you plan and track your farm.</p>
         </div>
       </aside>
       <section className="auth-panel" aria-labelledby="auth-title">

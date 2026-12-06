@@ -8,26 +8,26 @@ const MAX_MESSAGE_LENGTH = 1000;
 
 const aiCopy = {
   en: {
-    eyebrow: "Agronomy Intelligence",
+    eyebrow: "Farming help",
     title: "DigiFarm AI",
-    subtitle: "Practical, season-aware guidance for Nepali crops, soil health, and irrigation.",
+    subtitle: "Simple advice for growing crops, caring for soil, and watering in Nepal.",
     clearChat: "Clear chat",
     emptyTitle: "How can I help your farm today?",
     emptySubtitle:
-      "Ask about crop varieties, plant diseases, organic fertilizers, irrigation schedules, or soil preparation.",
+      "Ask about crop types, plant problems, natural fertilizers, watering times, or soil care.",
     starterPrompts: [
       "Best winter vegetables to plant in Kathmandu?",
-      "How do I identify and manage tomato blight?",
-      "Organic compost tips for paddy fields",
+      "How do I spot and treat disease on tomato plants?",
+      "How can I make natural fertilizer for rice?",
     ],
-    thinking: "DigiFarm AI is analyzing your question...",
+    thinking: "DigiFarm AI is working on an answer...",
     placeholder: "Ask a farming question in English or Nepali...",
     send: "Send",
     disclaimer:
-      "DigiFarm AI can make mistakes. Verify critical chemical or disease decisions with a local agriculture technician.",
-    genericError: "Unable to get a response from DigiFarm AI. Please try again.",
-    invalidError: "DigiFarm AI returned an invalid response. Please try again.",
-    connectError: "Unable to connect to DigiFarm AI. Please try again.",
+      "DigiFarm AI can make mistakes. Check advice about chemicals or plant problems with a local farm expert.",
+    genericError: "DigiFarm AI couldn't answer. Please try again.",
+    invalidError: "DigiFarm AI couldn't give a clear answer. Please try again.",
+    connectError: "Couldn't connect to DigiFarm AI. Please try again.",
     inputLabel: "Ask a farming question",
     conversationLabel: "Conversation",
   },

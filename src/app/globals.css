@@ -855,25 +855,6 @@ p {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  html,
-  body {
-    cursor: url("/plant-orb.cur") 0 0, auto;
-  }
-
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  summary,
-  [role="button"],
-  .button,
-  .dashboard-nav-link {
-    cursor: url("/plant-orb.cur") 0 0, pointer;
-  }
-}
-
 .locale-toggle {
   display: inline-flex;
   align-items: center;
@@ -2204,5 +2185,26 @@ button, a, input, select, textarea {
   .dashboard-welcome-intro {
     min-height: 300px;
     padding: 20px 18px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url("/plant-orb.cur") 0 0, auto;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  .button,
+  .dashboard-nav-link,
+  .optional-fields summary,
+  .dashboard-mobile-menu > summary {
+    cursor: url("/plant-orb.cur") 0 0, pointer;
   }
 }

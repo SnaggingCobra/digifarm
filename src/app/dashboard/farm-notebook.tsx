@@ -114,7 +114,7 @@ export function FarmNotebook({
 
       if (!current.user || current.user.id !== userId) {
         setError(
-          "Your account session changed. Sign in again before saving."
+          "Your session changed. Sign in again before saving."
         );
         return false;
       }
@@ -186,7 +186,7 @@ export function FarmNotebook({
 
         if (currentTasks.length >= taskLimit) {
           throw new Error(
-            "Your notebook is full. Delete a task before adding another."
+            "You can save up to 12 tasks. Delete one before adding another."
           );
         }
 
@@ -204,7 +204,7 @@ export function FarmNotebook({
           ],
         };
       },
-      "Task saved to your account."
+      "Task added."
     );
 
     if (saved) {
@@ -279,14 +279,14 @@ export function FarmNotebook({
     <>
       <header className="dashboard-header">
         <div>
-          <p className="eyebrow">Your farm notebook</p>
+          <p className="eyebrow">Farm tasks</p>
 
           <h1
             className="break-words"
             style={{ fontFamily: "Georgia, serif" }}
           >
             {farmName ||
-              "A new chapter for your farm."}
+              "My farm"}
           </h1>
 
           <p className="muted break-words">
@@ -304,14 +304,14 @@ export function FarmNotebook({
 
       <div className="dashboard-stats">
         <div className="stat-card">
-          <span className="muted">Open tasks</span>
+          <span className="muted">To do</span>
           <strong>
             {tasks.length - completed}
           </strong>
         </div>
 
         <div className="stat-card">
-          <span className="muted">Completed</span>
+          <span className="muted">Done</span>
           <strong>{completed}</strong>
         </div>
 
@@ -355,14 +355,14 @@ export function FarmNotebook({
               id="tasks-heading"
               className="font-serif text-2xl"
             >
-              On the farm
+              Tasks
             </h2>
 
             <Icon name="notebook" />
           </div>
 
           <p className="muted my-3 text-sm">
-            Account notebook: {tasks.length} of{" "}
+            Tasks saved: {tasks.length} of{" "}
             {taskLimit} tasks.
           </p>
 
@@ -372,13 +372,13 @@ export function FarmNotebook({
           >
             <div className="field">
               <label htmlFor="task-title">
-                New task
+                Task name
               </label>
 
               <input
                 id="task-title"
                 name="task"
-                placeholder="e.g. Check the irrigation lines"
+                placeholder="e.g. Check the watering pipes"
                 value={title}
                 onChange={(event) =>
                   setTitle(event.target.value)
@@ -404,7 +404,7 @@ export function FarmNotebook({
                 />
               </div>
               <div className="field">
-                <label htmlFor="task-crop">Related crop (optional)</label>
+                <label htmlFor="task-crop">Crop (optional)</label>
                 <select
                   id="task-crop"
                   value={taskCropId}
@@ -437,7 +437,7 @@ export function FarmNotebook({
                   disabled={busy || tasks.length >= taskLimit}
                 >
                   <option value="low">Low</option>
-                  <option value="normal">Normal</option>
+                  <option value="normal">Medium</option>
                   <option value="high">High</option>
                 </select>
               </div>
@@ -505,7 +505,7 @@ export function FarmNotebook({
                           </span>
                         )}
                         <span className="tag">
-                          {task.priority} priority
+                          {task.priority === "normal" ? "medium" : task.priority} priority
                         </span>
                       </span>
                     </span>

@@ -21,6 +21,16 @@ function formatQuantity(amount: number) {
   }).format(amount);
 }
 
+function formatExpenseCategory(category: string) {
+  const simpleNames: Record<string, string> = {
+    Irrigation: "Watering",
+    "Land Preparation": "Land prep",
+    "Animal Feed": "Animal food",
+  };
+
+  return simpleNames[category] ?? category;
+}
+
 export default async function AnalyticsPage() {
   const { user, error } = await getVerifiedUser();
 
@@ -29,10 +39,10 @@ export default async function AnalyticsPage() {
       return (
         <main className="page-width dashboard-main analytics-main">
           <Brand tagline="Grow with certainty" ariaLabel="DigiFarm home" />
-          <h1>Analytics temporarily unavailable</h1>
+          <h1>Reports are not available right now</h1>
           <p className="form-message error">{error}</p>
           <Link href="/login" className="button button-primary">
-            Return to sign in
+            Sign in
           </Link>
         </main>
       );
@@ -280,33 +290,33 @@ export default async function AnalyticsPage() {
       <main className="page-width dashboard-main">
         <div className="dashboard-welcome">
           <div>
-            <p className="eyebrow">Farm performance</p>
-            <h1 className="dashboard-header">Farm Analytics</h1>
-            <p>Understand your farm&apos;s financial performance.</p>
+            <p className="eyebrow">Farm reports</p>
+            <h1 className="dashboard-header">Farm reports</h1>
+            <p>See your sales, costs, and crop results.</p>
           </div>
         </div>
 
         {dataError && (
           <p className="form-message error" role="alert">
-            Some analytics data could not be loaded. Please check your database permissions and try again.
+            Some information couldn&apos;t be loaded. Please try again.
           </p>
         )}
 
         <section className="dashboard-stats analytics-key-metrics" style={{ marginTop: 24 }}>
           <article className="stat-card">
-            <span className="eyebrow">Total Revenue</span>
+            <span className="eyebrow">Money from sales</span>
             <strong>{formatMoney(totalRevenue)}</strong>
-            <span>All recorded sales</span>
+            <span>All sales</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Total Expenses</span>
+            <span className="eyebrow">Money spent</span>
             <strong>{formatMoney(totalExpenses)}</strong>
-            <span>All recorded expenses</span>
+            <span>All expenses</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Net Profit / Loss</span>
+            <span className="eyebrow">Money left after costs</span>
             <strong
               style={{
                 color: netProfit >= 0 ? "#287A45" : "#B42318",
@@ -314,29 +324,29 @@ export default async function AnalyticsPage() {
             >
               {formatMoney(netProfit)}
             </strong>
-            <span>{netProfit >= 0 ? "Net profit" : "Net loss"}</span>
+            <span>{netProfit >= 0 ? "Profit" : "Loss"}</span>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">Inventory Value</span>
+            <span className="eyebrow">Supply value</span>
             <strong>{formatMoney(inventoryValue)}</strong>
-            <span>Estimated current stock value</span>
+            <span>Estimated value of your supplies</span>
           </article>
         </section>
 
         <section className="dashboard-stats analytics-period-metrics" style={{ marginTop: 18 }}>
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Revenue</span>
+            <span className="eyebrow">Sales this month</span>
             <strong>{formatMoney(monthlyRevenue)}</strong>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Expenses</span>
+            <span className="eyebrow">Costs this month</span>
             <strong>{formatMoney(monthlyExpenses)}</strong>
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow">This Month&apos;s Net</span>
+            <span className="eyebrow">Money left this month</span>
             <strong
               style={{
                 color:
@@ -351,11 +361,11 @@ export default async function AnalyticsPage() {
         </section>
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
-          <p className="eyebrow">Spending overview</p>
-          <h2>Expenses by Category</h2>
+          <p className="eyebrow">Your spending</p>
+          <h2>Spending by type</h2>
           {expensesByCategory.length === 0 ? (
             <p className="muted" style={{ marginTop: 12 }}>
-              Record expenses to see where farm spending goes.
+              Add expenses to see where your money goes.
             </p>
           ) : (
             <div className="expense-category-breakdown">
@@ -368,15 +378,15 @@ export default async function AnalyticsPage() {
                 return (
                   <div key={category}>
                     <div className="expense-category-heading">
-                      <strong>{category}</strong>
+                      <strong>{formatExpenseCategory(category)}</strong>
                       <strong>{formatMoney(amount)}</strong>
                     </div>
                     <progress
-                      aria-label={`${category}: ${share}% of total expenses`}
+                      aria-label={`${formatExpenseCategory(category)}: ${share}% of all costs`}
                       max={totalExpenses || 1}
                       value={amount}
                     />
-                    <span className="muted">{share}% of total expenses</span>
+                    <span className="muted">{share}% of all costs</span>
                   </div>
                 );
               })}
@@ -395,14 +405,14 @@ export default async function AnalyticsPage() {
             }}
           >
             <div>
-              <p className="eyebrow">Crop performance</p>
+              <p className="eyebrow">Crop totals</p>
               <h2
                 style={{
                   fontSize: "1.7rem",
                   color: "var(--farm-green-deep)",
                 }}
               >
-                Profitability by Crop
+                Money made or lost per crop
               </h2>
             </div>
             <Link href="/dashboard/crops" className="text-link text-sm">
@@ -412,8 +422,8 @@ export default async function AnalyticsPage() {
 
           {cropPerformance.length === 0 ? (
             <div className="empty-state" style={{ marginTop: 18 }}>
-              <h3>No crop data available</h3>
-              <p>Add crops, expenses and harvest sales to see performance.</p>
+              <h3>No crop information yet</h3>
+              <p>Add crops, expenses, and sales to see results here.</p>
             </div>
           ) : (
             <div style={{ marginTop: 18, display: "grid", gap: 14 }}>
@@ -423,10 +433,11 @@ export default async function AnalyticsPage() {
                     <strong>{crop.name}</strong>
                     {crop.variety && <p>{crop.variety}</p>}
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      {crop.harvestCount} harvest record(s)
+                      {crop.harvestCount}{" "}
+                      {crop.harvestCount === 1 ? "harvest" : "harvests"}
                     </p>
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
-                      Revenue: {formatMoney(crop.revenue)}
+                      Sales: {formatMoney(crop.revenue)}
                     </p>
                     <p style={{ color: "rgba(28, 42, 35, 0.7)" }}>
                       Expenses: {formatMoney(crop.expenses)}
@@ -455,28 +466,26 @@ export default async function AnalyticsPage() {
         <MonthlyPerformanceChart months={monthlyPerformance} />
 
         <section className="dashboard-card" style={{ marginTop: 24 }}>
-          <p className="eyebrow">Production overview</p>
+          <p className="eyebrow">Harvest totals</p>
           <h2
             style={{
               fontSize: "1.7rem",
               color: "var(--farm-green-deep)",
             }}
           >
-            Harvest &amp; Sales Performance
+            Harvests and sales
           </h2>
 
           {harvestPerformance.length === 0 ? (
             <div className="empty-state" style={{ marginTop: 18 }}>
-              <h3>No harvest records yet</h3>
-              <p>
-                Record your harvests and sales to see production performance.
-              </p>
+              <h3>No harvests yet</h3>
+              <p>Add harvests and sales to see your totals here.</p>
               <Link
                 href="/dashboard/harvests"
                 className="button button-primary"
                 style={{ marginTop: 8 }}
               >
-                Manage Harvests
+                View harvests and sales
               </Link>
             </div>
           ) : (
@@ -518,7 +527,7 @@ export default async function AnalyticsPage() {
                     </div>
 
                     <p style={{ marginTop: 12 }}>
-                      Sales revenue:{" "}
+                      Sales:{" "}
                       <strong>{formatMoney(item.revenue)}</strong>
                     </p>
 

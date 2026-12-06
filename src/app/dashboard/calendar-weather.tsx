@@ -18,10 +18,10 @@ function getWeatherLabel(code: number) {
   if (code === 0) return "Clear";
   if (code <= 3) return "Partly cloudy";
   if (code === 45 || code === 48) return "Fog";
-  if (code >= 51 && code <= 57) return "Drizzle";
+  if (code >= 51 && code <= 57) return "Light rain";
   if (code >= 61 && code <= 67) return "Rain";
   if (code >= 71 && code <= 77) return "Snow";
-  if (code >= 80 && code <= 82) return "Showers";
+  if (code >= 80 && code <= 82) return "Rain showers";
   if (code >= 85 && code <= 86) return "Snow showers";
   if (code >= 95) return "Thunderstorm";
   return "Weather";
@@ -68,7 +68,7 @@ export function CalendarWeather({
     setError("");
 
     if (!navigator.geolocation) {
-      setError("Location access is not available in this browser.");
+      setError("This browser cannot check your location.");
       setLoading(false);
       return;
     }
@@ -92,7 +92,7 @@ export function CalendarWeather({
           };
 
           if (!response.ok || !result.weather) {
-            throw new Error(result.error ?? "Weather is temporarily unavailable.");
+            throw new Error(result.error ?? "Weather is not available right now.");
           }
 
           setWeather(result.weather);
@@ -109,7 +109,7 @@ export function CalendarWeather({
           setError(
             weatherError instanceof Error
               ? weatherError.message
-              : "Weather is temporarily unavailable. Reload the dashboard to try again.",
+              : "Weather is not available right now. Reload the dashboard to try again.",
           );
         } finally {
           setLoading(false);
@@ -119,10 +119,10 @@ export function CalendarWeather({
         setLoading(false);
         setError(
           locationError.code === locationError.PERMISSION_DENIED
-            ? "Location permission was denied. Allow location access in your browser settings, then reload the dashboard."
+            ? "Location access is off. Allow it in your browser settings, then reload the dashboard."
             : locationError.code === locationError.POSITION_UNAVAILABLE
-              ? "Your location could not be determined. Check your device location settings, then reload the dashboard."
-              : "Location took too long to respond. Reload the dashboard to try again.",
+              ? "We couldn't find your location. Check your device settings, then reload the dashboard."
+              : "Location took too long to load. Reload the dashboard to try again.",
         );
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 },
@@ -151,13 +151,13 @@ export function CalendarWeather({
         </div>
         {weather && (
           <p className="calendar-weather-location">
-            7-day forecast · {weather.location}
+            7-day weather · {weather.location}
           </p>
         )}
       </div>
 
       <p className="calendar-location-privacy">
-        We need your location permission to show your local forecast. Your coordinates are not saved.
+        Allow location to see your local weather. We do not save your location.
       </p>
 
       {error && (
@@ -204,7 +204,7 @@ export function CalendarWeather({
                 </div>
               ) : (
                 <p className="calendar-weather-unavailable">
-                  {loading ? "Loading forecast..." : "Forecast unavailable"}
+                  {loading ? "Loading weather..." : "Weather unavailable"}
                 </p>
               )}
 

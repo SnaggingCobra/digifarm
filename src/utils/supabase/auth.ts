@@ -1,4 +1,4 @@
-export const configurationMessage = "Sign-in is not configured. Set NEXT_PUBLIC_SUPABASE_URL and either NEXT_PUBLIC_SUPABASE_ANON_KEY or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, then restart the app.";
+export const configurationMessage = "Sign-in is not set up yet. Please contact the site owner.";
 
 function isValidSupabaseKey(key: string) {
   if (key.startsWith("sb_publishable_") || key.startsWith("sb_anon_")) {
@@ -70,7 +70,7 @@ export function authErrorMessage(error: unknown): string {
      case "email_exists":
        return "Unable to create this account. Try signing in or resetting your password.";
     case "weak_password":
-       return "Choose a stronger password with at least 8 characters, including letters, numbers, and symbols.";
+       return "Use at least 8 characters, including letters, numbers, and symbols.";
     case "same_password":
        return "Choose a password different from your current password.";
     case "over_email_send_rate_limit":
@@ -80,15 +80,15 @@ export function authErrorMessage(error: unknown): string {
        return "This link has expired or has already been used. Request a new link.";
     case "session_not_found": case "refresh_token_not_found": case "refresh_token_already_used": return "Your session has expired. Please sign in again.";
     case "reauthentication_needed": return "Please sign in again before changing your password.";
-    case "signup_disabled": return "New account registration is currently unavailable.";
+    case "signup_disabled": return "New account sign-up is turned off right now.";
   }
-  return "Unable to reach the account service or complete this request. Check your connection and try again.";
+  return "We couldn't complete this request. Check your internet connection and try again.";
 }
 
 export function authNotice(value: unknown): string {
   if (value === "configuration") return configurationMessage;
-  if (value === "unavailable") return "The account service is temporarily unavailable. Please try again.";
-  if (value === "callback") return "This email link is invalid, expired, or was opened in a different browser. Request a new link and open it in the browser where you started.";
+  if (value === "unavailable") return "Sign-in is not available right now. Please try again soon.";
+  if (value === "callback") return "This link has expired or was opened in another browser. Ask for a new link and open it in the same browser.";
   if (value === "session") return "Please sign in to continue.";
   return "";
 }

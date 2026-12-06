@@ -86,7 +86,7 @@ export function AuthForm({ mode, next, notice = "" }: { mode: Mode; next?: strin
         {mode === "register" && <FarmerFields optional />}
         {mode !== "update" && <div className="field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" maxLength={254} required /></div>}
         {mode !== "forgot" && <PasswordField name="password" label={mode === "update" ? "New password" : "Password"} newPassword={mode !== "login"} />}
-        {(mode === "register" || mode === "update") && <><p className="muted text-sm">At least 8 characters. Use a unique password.</p><PasswordField name="confirm_password" label="Confirm password" newPassword /></>}
+        {(mode === "register" || mode === "update") && <><p className="muted text-sm">Use at least 8 characters and choose a password you do not use elsewhere.</p><PasswordField name="confirm_password" label="Confirm password" newPassword /></>}
         {mode === "login" && <div className="form-options"><Link className="text-link" href="/forgot-password">Forgot password?</Link></div>}
         {error && <p className="form-message error" role="alert">{error}</p>}
         {success && <p className="form-message success" role="status">{success}</p>}
@@ -95,7 +95,7 @@ export function AuthForm({ mode, next, notice = "" }: { mode: Mode; next?: strin
       
     </form>
     <div className="auth-footer">
-      {mode === "register" ? <p>Already have an account? <Link className="text-link" href="/login">Sign in</Link></p> : mode === "login" ? <><p>New to DigiFarm? <Link className="text-link" href="/signup">Create an account</Link></p>{notice && <p><Link className="text-link" href="/forgot-password">Request a fresh recovery link</Link></p>}</> : mode === "update" ? <><Link className="text-link" href="/dashboard">Back to your farm</Link><p><Link className="text-link" href="/forgot-password">Request a new reset link</Link></p></> : <Link className="text-link" href="/login">Back to sign in</Link>}
+      {mode === "register" ? <p>Already have an account? <Link className="text-link" href="/login">Sign in</Link></p> : mode === "login" ? <><p>New to DigiFarm? <Link className="text-link" href="/signup">Create an account</Link></p>{notice && <p><Link className="text-link" href="/forgot-password">Send a new reset link</Link></p>}</> : mode === "update" ? <><Link className="text-link" href="/dashboard">Back to your farm</Link><p><Link className="text-link" href="/forgot-password">Get a new reset link</Link></p></> : <Link className="text-link" href="/login">Back to sign in</Link>}
     </div>
   </>;
 }

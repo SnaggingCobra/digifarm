@@ -8,6 +8,6 @@ export default async function UpdatePasswordPage() {
 
   
   if (!user) redirect("/login?notice=session&next=/update-password");
-  return <AuthShell title="Choose a new password." eyebrow="Account security"><AuthForm mode="update" /></AuthShell>;
+  return <AuthShell title="Set a new password" eyebrow="Change your password"><AuthForm mode="update" /></AuthShell>;
 }
 

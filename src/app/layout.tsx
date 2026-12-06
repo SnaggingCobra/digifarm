@@ -3,7 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "DigiFarm | Digital Farm Management",
-  description: "Manage crops, expenses, irrigation, inventory, and revenue from one modern farm dashboard.",
+  description:
+    "Manage crops, costs, watering, supplies, and sales in one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

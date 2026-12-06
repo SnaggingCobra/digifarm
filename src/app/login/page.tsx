@@ -7,7 +7,7 @@ import { authNotice, safeRedirect } from "@/utils/supabase/auth";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  return <AuthShell title="Welcome back." eyebrow="Your farm, your space"><AuthForm mode="login" next={safeRedirect(params.next)} notice={authNotice(params.notice)} /></AuthShell>;
+  return <AuthShell title="Welcome back." eyebrow="Your farm account"><AuthForm mode="login" next={safeRedirect(params.next)} notice={authNotice(params.notice)} /></AuthShell>;
 }
 
 

@@ -5,7 +5,7 @@ export default function SignupPage() {
   return (
 
     
-    <AuthShell title="Make room for growth." eyebrow="Create your farmer account">
+    <AuthShell title="Create your account" eyebrow="Join DigiFarm">
       <AuthForm mode="register" />
     </AuthShell>
   );
