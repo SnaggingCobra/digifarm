@@ -7,7 +7,7 @@ password: 12345678
 
 *prefilled account*
 email: newacor@gmail.com
-password: 123456789
+password: 987654321
 
 
 # DigiFarm

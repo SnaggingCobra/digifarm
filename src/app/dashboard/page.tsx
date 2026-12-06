@@ -21,7 +21,7 @@ const dashboardCopy = {
     activeCrops: "Active Crops",
     farmSize: "Farm Size",
     expenses: "Expenses",
-    revenue: "Revenue",
+    revenue: "Sales revenue",
     thisMonth: "This month",
     farmExpenses: "Farm expenses",
     unableLoadCropTotal: "Unable to load crop total",
@@ -34,6 +34,7 @@ const dashboardCopy = {
     recentExpenses: "Recent expenses",
     viewAll: "View all",
     expensesLoadError: "We couldn't load your expenses.",
+    harvestsLoadError: "We couldn't load your harvest records.",
     tryAgain: "Please try again.",
     noExpenses: "No expenses recorded yet",
     firstExpensePrompt: "Record your first farm expense to see it here.",
@@ -67,6 +68,14 @@ const dashboardCopy = {
     farmSettingsDescription: "Update farmer and farm information with ease.",
     farmNotebook: "Farm Notebook",
     farmNotebookDescription: "Keep a short list of tasks for your farm.",
+    recentFarmActivity: "Recent harvest & sales",
+    recentProductionDescription: "A running record of what left the field.",
+    noProductionRecords: "No harvests or sales recorded yet",
+    firstProductionPrompt: "Record a harvest or sale to start this log.",
+    harvestRecord: "Harvest",
+    saleRecord: "Sale",
+    quantityUnit: "Quantity",
+    unknownCrop: "Unlinked crop",
   },
   ne: {
     unavailable: "तपाईंको खेतबारी अहिले उपलब्ध छैन।",
@@ -92,6 +101,7 @@ const dashboardCopy = {
     recentExpenses: "हालका खर्च",
     viewAll: "सबै हेर्नुहोस्",
     expensesLoadError: "खर्च लोड गर्न सकिएन।",
+    harvestsLoadError: "उब्जनीको अभिलेख लोड गर्न सकिएन।",
     tryAgain: "कृपया फेरि प्रयास गर्नुहोस्।",
     noExpenses: "अहिलेसम्म खर्च अभिलेख गरिएको छैन",
     firstExpensePrompt: "खर्च यहाँ हेर्न आफ्नो पहिलो खेतबारी खर्च अभिलेख गर्नुहोस्।",
@@ -125,6 +135,14 @@ const dashboardCopy = {
     farmSettingsDescription: "किसान र खेतबारीको विवरण अद्यावधिक गर्नुहोस्।",
     farmNotebook: "खेतबारीको टिपोट",
     farmNotebookDescription: "खेतबारीका कामहरूको छोटो सूची राख्नुहोस्।",
+    recentFarmActivity: "हालैको उब्जनी र बिक्री",
+    recentProductionDescription: "खेतबाट गएको उत्पादनको अभिलेख।",
+    noProductionRecords: "अहिलेसम्म उब्जनी वा बिक्री अभिलेख छैन",
+    firstProductionPrompt: "यो सूची सुरु गर्न उब्जनी वा बिक्री अभिलेख गर्नुहोस्।",
+    harvestRecord: "उब्जनी",
+    saleRecord: "बिक्री",
+    quantityUnit: "परिमाण",
+    unknownCrop: "बाली जोडिएको छैन",
   },
 } as const;
 
@@ -215,11 +233,11 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("harvests")
-      .select("crop_id, harvest_date")
+      .select("id, crop_id, harvest_date, quantity, unit")
       .eq("user_id", user.id),
     supabase
       .from("sales")
-      .select("quantity, unit_price, sale_date")
+      .select("id, harvest_id, quantity, unit_price, sale_date")
       .eq("user_id", user.id),
   ]);
 
@@ -246,16 +264,6 @@ export default async function DashboardPage() {
   const totalExpenses = expensesError
     ? null
     : expenses?.reduce((total, expense) => total + Number(expense.amount), 0) ?? 0;
-  const currentDate = new Date();
-  const currentMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`;
-  const monthlyExpenses = expensesError
-    ? null
-    : expenses?.reduce(
-        (total, expense) => expense.expense_date.startsWith(currentMonth)
-          ? total + Number(expense.amount)
-          : total,
-        0,
-      ) ?? 0;
   const totalRevenue = salesError
     ? null
     : sales?.reduce(
@@ -322,7 +330,28 @@ export default async function DashboardPage() {
     profile?.farm_name?.trim() ||
     (locale === "ne" ? "मेरो खेतबारी" : "My Farm");
   const farmSize = profile?.farm_size ?? null;
-  const landUnit = profile?.land_unit || "Not added";
+  const recentProduction = [
+    ...(harvests ?? []).map((harvest) => ({
+      id: `harvest-${harvest.id}`,
+      kind: "harvest" as const,
+      cropName: crops?.find((crop) => crop.id === harvest.crop_id)?.name ?? copy.unknownCrop,
+      date: harvest.harvest_date,
+      quantity: `${new Intl.NumberFormat(locale === "ne" ? "ne-NP" : "en-NP").format(Number(harvest.quantity))} ${harvest.unit}`,
+      amount: null,
+    })),
+    ...(sales ?? []).map((sale) => {
+      const harvest = harvests?.find((item) => item.id === sale.harvest_id);
+
+      return {
+        id: `sale-${sale.id}`,
+        kind: "sale" as const,
+        cropName: crops?.find((crop) => crop.id === harvest?.crop_id)?.name ?? copy.unknownCrop,
+        date: sale.sale_date,
+        quantity: `${new Intl.NumberFormat(locale === "ne" ? "ne-NP" : "en-NP").format(Number(sale.quantity))} ${harvest?.unit ?? ""}`.trim(),
+        amount: Number(sale.quantity) * Number(sale.unit_price),
+      };
+    }),
+  ].sort((left, right) => right.date.localeCompare(left.date)).slice(0, 6);
 
   return (
     <div className="page-shell" lang={locale}>
@@ -338,9 +367,13 @@ export default async function DashboardPage() {
             <p style={{ marginTop: 10, color: "rgba(28, 42, 35, 0.72)" }}>
               {copy.todaySummary}
             </p>
-            {profile?.farm_location && (
-              <p style={{ marginTop: 6, fontSize: "0.9rem", fontWeight: 600, color: "var(--farm-green)" }}>
-                {profile.farm_location}
+            {(profile?.farm_location || farmSize !== null) && (
+              <p className="dashboard-farm-meta">
+                {[profile?.farm_location, farmSize !== null
+                  ? `${farmSize}${profile?.land_unit ? ` ${profile.land_unit}` : ""}`
+                  : null]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             )}
             <div className="mt-5 flex flex-wrap gap-2.5">
@@ -375,12 +408,6 @@ export default async function DashboardPage() {
           </article>
 
           <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.farmSize}</span>
-            <strong>{farmSize ?? "—"}</strong>
-            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>{landUnit}</span>
-          </article>
-
-          <article className="stat-card">
             <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.expenses}</span>
             <strong>{totalExpenses === null ? "—" : formatMoney(totalExpenses, locale)}</strong>
             <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>
@@ -395,11 +422,6 @@ export default async function DashboardPage() {
               {salesError ? copy.unableLoadSales : copy.recordedSales(sales?.length ?? 0)}
             </span>
             <Link href="/dashboard/analytics" className="text-link text-sm">{copy.viewAnalytics}</Link>
-          </article>
-          <article className="stat-card">
-            <span className="eyebrow" style={{ marginBottom: 0, fontSize: "0.7rem" }}>{copy.thisMonth}</span>
-            <strong>{monthlyExpenses === null ? "—" : formatMoney(monthlyExpenses, locale)}</strong>
-            <span style={{ color: "rgba(28, 42, 35, 0.7)" }}>{copy.farmExpenses}</span>
           </article>
         </section>
 
@@ -486,58 +508,52 @@ export default async function DashboardPage() {
         </section>
         </div>
 
-        <section className="dashboard-grid" style={{ marginTop: 24, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-          <Link href="/dashboard/crops" className="dashboard-card dashboard-action-card">
-            <FarmImage
-              src="/rice.jpg"
-              alt={copy.riceAlt}
-              sizes="(max-width: 900px) 100vw, 33vw"
-              className="dashboard-action-photo"
-            />
-            <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.manageCrops}</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.manageCropsDescription}</p>
+        <section className="dashboard-card activity-panel" aria-labelledby="farm-activity-heading">
+          <div className="section-heading">
+            <div>
+            <p className="eyebrow">{copy.recentProductionDescription}</p>
+            <h2 id="farm-activity-heading">{copy.recentFarmActivity}</h2>
             </div>
-          </Link>
-
-          <Link href="/dashboard/expenses" className="dashboard-card dashboard-action-card">
-            <FarmImage
-
-            
-            src="/farm-inventory.jpg"
-              alt={copy.expenseImageAlt}
-            
-            sizes="(max-width: 900px) 100vw, 33vw"
-              className="dashboard-action-photo"
-            />
-            <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.trackExpenses}</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.trackExpensesDescription}</p>
+            <Link href="/dashboard/harvests" className="text-link">{copy.viewAll}</Link>
+          </div>
+          {harvestsError || salesError ? (
+            <p className="form-message error" role="alert">
+            {harvestsError ? copy.harvestsLoadError : copy.unableLoadSales}
+            </p>
+          ) : recentProduction.length === 0 ? (
+            <div className="empty-state">
+            <h3>{copy.noProductionRecords}</h3>
+            <p>{copy.firstProductionPrompt}</p>
+            <Link href="/dashboard/harvests" className="button button-primary">
+              {copy.manageHarvests}
+            </Link>
             </div>
-          </Link>
-
-          <Link href="/dashboard/harvests" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
-            <div className="dashboard-action-copy">
-              <div style={{ fontSize: "2.2rem" }}>🌾</div>
-              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.manageHarvests}</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.manageHarvestsDescription}</p>
+          ) : (
+            <div className="activity-list">
+            {recentProduction.map((record) => (
+              <article className="activity-row" key={record.id}>
+                <span className={`activity-kind ${record.kind}`}>
+                  {record.kind === "harvest" ? copy.harvestRecord : copy.saleRecord}
+                </span>
+                <div className="activity-detail">
+                  <strong>{record.cropName}</strong>
+                  <span>{record.quantity}</span>
+                </div>
+                <time dateTime={record.date}>
+                  {new Date(`${record.date}T12:00:00`).toLocaleDateString(
+                    locale === "ne" ? "ne-NP" : "en-NP",
+                    { day: "numeric", month: "short", year: "numeric" },
+                  )}
+                </time>
+                {record.amount !== null && (
+                  <strong className="activity-amount">
+                    {formatMoney(record.amount, locale)}
+                  </strong>
+                )}
+              </article>
+            ))}
             </div>
-          </Link>
-
-          <Link href="/dashboard/settings" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
-            <div className="dashboard-action-copy">
-              <div style={{ fontSize: "2.2rem" }}>⚙️</div>
-              <h3 style={{ marginTop: 12, color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.farmSettings}</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.farmSettingsDescription}</p>
-            </div>
-          </Link>
-
-          <Link href="/dashboard/notebook" className="dashboard-card dashboard-action-card dashboard-action-card-plain">
-            <div className="dashboard-action-copy">
-              <h3 style={{ color: "var(--farm-green-deep)", fontSize: "1.5rem" }}>{copy.farmNotebook}</h3>
-              <p style={{ marginTop: 8, color: "rgba(28, 42, 35, 0.72)" }}>{copy.farmNotebookDescription}</p>
-            </div>
-          </Link>
+          )}
         </section>
       </main>
     </div>

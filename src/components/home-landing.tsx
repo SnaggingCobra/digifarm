@@ -8,31 +8,41 @@ import type { AppLocale } from "@/utils/locale";
 
 const copy = {
   en: {
-    brandTagline: "Grow with certainty",
+    brandTagline: "Your farm, season by season",
     brandAria: "DigiFarm home",
     signIn: "Sign in",
     getStarted: "Create account",
-    eyebrow: "DigiFarm Workspace",
-    title: "Your farm records, ready when you are.",
+    eyebrow: "For the hands that grow our food",
+    title: "From first planting to the final harvest.",
     description:
-      "Sign in to manage your crops, expenses, harvests, inventory, and weather, or create a new farm account.",
-    primaryCta: "Sign in",
-    secondaryCta: "Create account",
-    photoAlt: "Cultivated green fields",
+      "Bring crop plans, field notes, farm costs and harvest records together, and make each season easier to tend.",
+    primaryCta: "Open your farm",
+    secondaryCta: "Start a farm record",
+    photoAlt: "A farmer holding a fresh rice harvest in their hands",
+    fieldCaption: "The people behind every harvest",
+    fieldTitle: "Every season begins with a farmer.",
+    fieldNote: "Built around the seasons farmers live by.",
+    workStages: ["Crops", "Field notes", "Farm costs", "Harvest"],
+    fieldCoordinate: "GROWN BY HAND / FIELD NOTE 01",
     footerCopy: "© 2026 DigiFarm",
   },
   ne: {
-    brandTagline: "आत्मविश्वासका साथ बढाउनुहोस्",
+    brandTagline: "ऋतु अनुसार तपाईंको खेतबारी",
     brandAria: "डिजिफार्म गृहपृष्ठ",
     signIn: "साइन इन",
     getStarted: "खाता खोल्नुहोस्",
-    eyebrow: "डिजिफार्म कार्यस्थान",
-    title: "तपाईंको खेतबारीको हिसाब, एकै ठाउँमा।",
+    eyebrow: "अन्न उब्जाउने हातहरूका लागि",
+    title: "रोपाइँदेखि बाली भित्र्याउँदासम्म।",
     description:
-      "बाली, खर्च, उब्जनी, भण्डार र मौसम हेर्न साइन इन गर्नुहोस्, वा नयाँ किसान खाता खोल्नुहोस्।",
-    primaryCta: "साइन इन गर्नुहोस्",
-    secondaryCta: "नयाँ खाता खोल्नुहोस्",
-    photoAlt: "हरियो खेतबारीको दृश्य",
+      "बालीको योजना, खेतको टिपोट, खर्च र उब्जनीको अभिलेख एकै ठाउँमा राख्नुहोस्, अनि हरेक ऋतुको काम सजिलै मिलाउनुहोस्।",
+    primaryCta: "खेतबारी खोल्नुहोस्",
+    secondaryCta: "खेतको अभिलेख सुरु गर्नुहोस्",
+    photoAlt: "किसानका हातमा ताजा धानको बाला",
+    fieldCaption: "हरेक उब्जनीका पछाडि किसान",
+    fieldTitle: "हरेक ऋतु किसानबाट सुरु हुन्छ।",
+    fieldNote: "किसानले भोग्ने ऋतु र कामका लागि।",
+    workStages: ["बाली", "खेतको टिपोट", "खर्च", "उब्जनी"],
+    fieldCoordinate: "किसानको मेहनत / खेत टिपोट ०१",
     footerCopy: "© २०२६ डिजिफार्म",
   },
 } as const;
@@ -81,17 +91,13 @@ export function HomeLanding({ initialLocale }: { initialLocale: AppLocale }) {
       </header>
 
       <section className="page-width flex flex-1 items-center py-12">
-        <div className="grid w-full gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
+        <div className="home-hero-grid grid w-full gap-10 lg:grid-cols-[1fr_0.95fr] lg:items-center">
           <div className="animate-rise">
-            <p className="eyebrow" style={{ color: "var(--farm-leaf)" }}>{t.eyebrow}</p>
+            <p className="eyebrow home-hero-eyebrow">{t.eyebrow}</p>
             <h1 className="hero-display-title">
               {t.title}
             </h1>
-            <div
-              className="mt-4 h-1 w-20 rounded-full"
-              style={{ background: "linear-gradient(90deg, var(--farm-leaf), var(--farm-gold))" }}
-              aria-hidden="true"
-            />
+            <div className="home-hero-rule" aria-hidden="true" />
             <p className="hero-subtitle">{t.description}</p>
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link href="/login" className="button button-primary">
@@ -101,19 +107,33 @@ export function HomeLanding({ initialLocale }: { initialLocale: AppLocale }) {
                 {t.secondaryCta}
               </Link>
             </div>
+            <p className="home-work-note">{t.fieldNote}</p>
+            <ul className="home-work-stages" aria-label={t.eyebrow}>
+              {t.workStages.map((stage, index) => (
+                <li key={stage}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {stage}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="hero-showcase animate-rise-delayed">
-            <div className="hero-photo-frame">
-              <FarmImage
-                src="/farm-landscape.jpg"
-                alt={t.photoAlt}
-                sizes="(max-width: 767px) 100vw, 45vw"
-                priority
-                className="home-hero-photo"
-              />
+          <figure className="home-field-stage animate-rise-delayed">
+            <FarmImage
+              src="/farm-harvest.jpg"
+              alt={t.photoAlt}
+              sizes="(max-width: 767px) 100vw, 48vw"
+              priority
+              className="home-field-photo"
+            />
+            <figcaption className="home-field-caption">
+              <span>{t.fieldCaption}</span>
+              <strong>{t.fieldTitle}</strong>
+            </figcaption>
+            <div className="home-field-coordinate" aria-hidden="true">
+              {t.fieldCoordinate}
             </div>
-          </div>
+          </figure>
         </div>
       </section>
 

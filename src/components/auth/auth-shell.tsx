@@ -7,7 +7,7 @@ export function AuthShell({ title, eyebrow, children }: { title: string; eyebrow
     <main className="auth-layout">
       <aside className="auth-story">
         <FarmImage
-          src="/farm-landscape.jpg"
+          src="/farm-harvest.jpg"
           alt=""
           sizes="(max-width: 900px) 100vw, 50vw"
           priority

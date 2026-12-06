@@ -155,13 +155,13 @@ export default function AiAssistantPage() {
           <div
             aria-label={copy.conversationLabel}
             aria-live="polite"
-            className="dashboard-card flex-1 space-y-4 overflow-y-auto"
+            className="dashboard-card assistant-conversation flex-1 space-y-4 overflow-y-auto"
             style={{ padding: 24 }}
           >
             {messages.length === 0 && (
               <div className="flex h-full min-h-64 flex-col items-center justify-center text-center">
                 <div
-                  className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
+                  className="assistant-mark mb-4 flex h-14 w-14 items-center justify-center"
                   style={{ background: "rgba(37, 78, 60, 0.1)", color: "var(--farm-green-deep)" }}
                   aria-hidden="true"
                 >
@@ -182,7 +182,7 @@ export default function AiAssistantPage() {
                       key={prompt}
                       type="button"
                       onClick={() => void sendMessage(prompt)}
-                      className="rounded-full border px-4 py-2 text-xs font-semibold transition hover:-translate-y-0.5"
+                      className="assistant-starter"
                       style={{
                         borderColor: "var(--farm-border)",
                         background: "rgba(255, 255, 255, 0.9)",
@@ -199,14 +199,10 @@ export default function AiAssistantPage() {
             {messages.map((message, index) => (
               <div
                 key={`${index}-${message.role}`}
-                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                className={`assistant-message-row ${message.role === "user" ? "is-user" : "is-assistant"}`}
               >
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    message.role === "user"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "border bg-white/90 text-foreground"
-                  }`}
+                  className={`assistant-message ${message.role === "user" ? "is-user" : "is-assistant"}`}
                 >
                   {message.text}
                 </div>
@@ -245,7 +241,7 @@ export default function AiAssistantPage() {
               placeholder={copy.placeholder}
               maxLength={MAX_MESSAGE_LENGTH}
               disabled={loading}
-              className="min-w-0 flex-1 rounded-2xl border bg-white/90 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className="assistant-input min-w-0 flex-1"
             />
 
             <button

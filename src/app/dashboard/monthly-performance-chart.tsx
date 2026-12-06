@@ -23,6 +23,7 @@ const chartCopy = {
     netProfit: "Net ",
     netLoss: "Net loss ",
     chartLegend: "Chart legend",
+    noFinancialRecords: "Record a sale or expense to see monthly trends here.",
     monthNames: {
       Jan: "Jan",
       Feb: "Feb",
@@ -49,6 +50,7 @@ const chartCopy = {
     netProfit: "खुद नाफा ",
     netLoss: "खुद घाटा ",
     chartLegend: "चार्ट संकेत",
+    noFinancialRecords: "मासिक अवस्था हेर्न बिक्री वा खर्च अभिलेख गर्नुहोस्।",
     monthNames: {
       Jan: "जनवरी",
       Feb: "फेब्रुअरी",
@@ -75,6 +77,7 @@ const chartCopy = {
     netProfit: "Net profit / खुद नाफा ",
     netLoss: "Net loss / खुद घाटा ",
     chartLegend: "Chart legend / चार्ट संकेत",
+    noFinancialRecords: "Record a sale or expense to see monthly trends here. / मासिक अवस्था हेर्न बिक्री वा खर्च अभिलेख गर्नुहोस्।",
     monthNames: {
       Jan: "Jan / जनवरी",
       Feb: "Feb / फेब्रुअरी",
@@ -142,6 +145,9 @@ export function MonthlyPerformanceChart({
 }) {
   const copy = chartCopy[locale];
   const [timeframe, setTimeframe] = useState<6 | 12>(6);
+  const hasFinancialActivity = months.some(
+    (month) => month.revenue > 0 || month.expenses > 0,
+  );
   const visibleMonths = months.slice(-timeframe);
   const maximum = Math.max(
     1,
@@ -155,66 +161,76 @@ export function MonthlyPerformanceChart({
           <p className="eyebrow">{copy.financialTrends}</p>
           <h2>{copy.monthlyPerformance}</h2>
         </div>
-        <div className="field monthly-timeframe">
-          <label htmlFor="monthly-timeframe">{copy.timeframe}</label>
-          <select
-            id="monthly-timeframe"
-            value={timeframe}
-            onChange={(event) =>
-              setTimeframe(event.target.value === "12" ? 12 : 6)
-            }
-          >
-            <option value={6}>{copy.lastSixMonths}</option>
-            <option value={12}>{copy.lastTwelveMonths}</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="monthly-chart-legend" aria-label={copy.chartLegend}>
-        <span>
-          <i className="monthly-legend-swatch revenue" aria-hidden="true" />
-          {copy.revenue}
-        </span>
-        <span>
-          <i className="monthly-legend-swatch expenses" aria-hidden="true" />
-          {copy.expenses}
-        </span>
-      </div>
-
-      <div className="monthly-performance-chart">
-        {visibleMonths.map((month) => (
-          <article className="monthly-performance-item" key={month.label}>
-            <div className="monthly-performance-bars" aria-hidden="true">
-              <span
-                className="monthly-bar revenue"
-                style={{
-                  height: `${(month.revenue / maximum) * 100}%`,
-                  minHeight: month.revenue > 0 ? 4 : 0,
-                }}
-              />
-              <span
-                className="monthly-bar expenses"
-                style={{
-                  height: `${(month.expenses / maximum) * 100}%`,
-                  minHeight: month.expenses > 0 ? 4 : 0,
-                }}
-              />
-            </div>
-            <strong>{formatMonthLabel(month.label, locale)}</strong>
-            <p>
-              {copy.revenue}: {formatMoney(month.revenue, locale)}
-              <br />
-              {copy.expenses}: {formatMoney(month.expenses, locale)}
-            </p>
-            <span
-              className={`monthly-profit${month.profit < 0 ? " is-loss" : ""}`}
+        {hasFinancialActivity && (
+          <div className="field monthly-timeframe">
+            <label htmlFor="monthly-timeframe">{copy.timeframe}</label>
+            <select
+              id="monthly-timeframe"
+              value={timeframe}
+              onChange={(event) =>
+                setTimeframe(event.target.value === "12" ? 12 : 6)
+              }
             >
-              {month.profit >= 0 ? copy.netProfit : copy.netLoss}
-              {formatMoney(Math.abs(month.profit), locale)}
-            </span>
-          </article>
-        ))}
+              <option value={6}>{copy.lastSixMonths}</option>
+              <option value={12}>{copy.lastTwelveMonths}</option>
+            </select>
+          </div>
+        )}
       </div>
+
+      {hasFinancialActivity ? (
+        <>
+          <div className="monthly-chart-legend" aria-label={copy.chartLegend}>
+            <span>
+              <i className="monthly-legend-swatch revenue" aria-hidden="true" />
+              {copy.revenue}
+            </span>
+            <span>
+              <i className="monthly-legend-swatch expenses" aria-hidden="true" />
+              {copy.expenses}
+            </span>
+          </div>
+
+          <div className="monthly-performance-chart">
+            {visibleMonths.map((month) => (
+              <article className="monthly-performance-item" key={month.label}>
+                <div className="monthly-performance-bars" aria-hidden="true">
+                  <span
+                    className="monthly-bar revenue"
+                    style={{
+                      height: `${(month.revenue / maximum) * 100}%`,
+                      minHeight: month.revenue > 0 ? 4 : 0,
+                    }}
+                  />
+                  <span
+                    className="monthly-bar expenses"
+                    style={{
+                      height: `${(month.expenses / maximum) * 100}%`,
+                      minHeight: month.expenses > 0 ? 4 : 0,
+                    }}
+                  />
+                </div>
+                <strong>{formatMonthLabel(month.label, locale)}</strong>
+                <p>
+                  {copy.revenue}: {formatMoney(month.revenue, locale)}
+                  <br />
+                  {copy.expenses}: {formatMoney(month.expenses, locale)}
+                </p>
+                <span
+                  className={`monthly-profit${month.profit < 0 ? " is-loss" : ""}`}
+                >
+                  {month.profit >= 0 ? copy.netProfit : copy.netLoss}
+                  {formatMoney(Math.abs(month.profit), locale)}
+                </span>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="monthly-chart-empty" role="status">
+          {copy.noFinancialRecords}
+        </p>
+      )}
     </section>
   );
 }

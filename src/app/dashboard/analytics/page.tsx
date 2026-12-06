@@ -27,7 +27,7 @@ export default async function AnalyticsPage() {
   if (!user) {
     if (error) {
       return (
-        <main className="page-width dashboard-main">
+        <main className="page-width dashboard-main analytics-main">
           <Brand tagline="Grow with certainty" ariaLabel="DigiFarm home" />
           <h1>Analytics temporarily unavailable</h1>
           <p className="form-message error">{error}</p>
@@ -292,7 +292,7 @@ export default async function AnalyticsPage() {
           </p>
         )}
 
-        <section className="dashboard-stats" style={{ marginTop: 24 }}>
+        <section className="dashboard-stats analytics-key-metrics" style={{ marginTop: 24 }}>
           <article className="stat-card">
             <span className="eyebrow">Total Revenue</span>
             <strong>{formatMoney(totalRevenue)}</strong>
@@ -324,7 +324,7 @@ export default async function AnalyticsPage() {
           </article>
         </section>
 
-        <section className="dashboard-stats" style={{ marginTop: 18 }}>
+        <section className="dashboard-stats analytics-period-metrics" style={{ marginTop: 18 }}>
           <article className="stat-card">
             <span className="eyebrow">This Month&apos;s Revenue</span>
             <strong>{formatMoney(monthlyRevenue)}</strong>
