@@ -16,23 +16,28 @@ password: 987654321
 
 ## Overview
 
-DigiFarm is a software solution for farmers in Nepal. Previously, farmers had to store data in multiple sources. Using DigiFarm means this is now all in one place and users can switch between English and/or Nepali.
+DigiFarm is a web-based farm management System I call it DFMS ( digital farm management system) . Digifarm  helps farmers to manage and monitor their agricultural activities digitally. It brings diffrent essential farming tools together and increase farmer productivity . digifarm is made for farmers across world to manage their farms
+as I'm from nepal so I have also implemented the whole app in nepali so nepali farmers could also use it
 
-### 1. Login and Language
 
-A page from which users can both log in and sign up. A language switcher can also be used to switch between English and Nepali. Pages: `/`, `/login`, `/signup`, `/register` 
+# Features 
+
+### 1. Login
+
+A page from where users can both log in and sign up with a language switcher so we can change language in start English or Nepali
 
 ![DigiFarm home page](public/landingpage.png)
 
 ### 2. Dashboard
 
-After logging in a dashboard is displayed. A user is greeted by their name along with their farm's location. Details such as upcoming farm work and crops, plus a 7-day local weather forecast are shown. Statistics include: Number of Crops, Farm Area, Total Spending, Income and Monthly Spending. Most recent spending and crops are then also shown, again side-by-side.
+main dashboard where you can navigate to diffrent pages and dashboard contain a small description and analytics of your farm in dashboard we have a weather a 7-day local weather forecast are shown and inside calender you can see task of that date too
 
 ![DigiFarm dashboard](public/Dashboard.png)
 
 ### 3. Crops
 
-For each of the farm's crops, users can specify the crop name (such as Srijana Hybrid tomatoes or Sabitri rice) and area. The date on which it was planted and expected harvest date can also be added. Each crop can then be labelled as: To Do, In Growth, Ready for Harvest and Harvested.
+In this page you can add crops for your farm 
+we have some preset crops here in this page you can add a crop update its status and add a expected harvest date 
 
 ![Crops page](public/Crops.png)
 
@@ -90,13 +95,13 @@ Users can amend personal information (such as name and phone number) and farm da
 
 **Data Backup & Factory Reset**
 
-Full farm data can be exported in JSON. Alternatively, all farm data can be deleted by typing `DELETE`. User and settings data is however preserved.
+Whole data farm can be downloaded in json. you can Factory reset your digifarm account  farm data can be deleted by typing `DELETE`. User and settings data isn't deleted but editable
 
-## Software
+## Technologies
 
-- **Front-end**: Next.js 16 (App Router), React 19
-- **Languages**: TypeScript, Tailwind CSS v4
-- **Back-end**: Supabase authentication and Postgres (including Row Level Security (RLS))
-- **Weather**: 7-day local weather API (Open-Meteo) — `/api/weather`
-- **AI Bot**: Google's GenAI SDK (`@google/genai`) — `/api/farm-assistant`
+- Front-end: Next.js 16, React 19
+- Languages: TypeScript, Tailwind CSS v4
+- Back-end: Supabase authentication and Postgres with  Row Level Security (RLS)
+- Weather: Open-Meteo 7-day local weather API
+- AI Bot: Google's GenAI SDK (`@google/genai`) — `/api/farm-assistant`
 
