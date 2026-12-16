@@ -96,3 +96,4 @@ Whole data farm can be downloaded in json. you can Factory reset your digifarm a
 - Weather: Open-Meteo 7-day local weather API
 - AI Bot: Google's GenAI SDK (`@google/genai`) — `/api/farm-assistant`
 
+### AI Usage
